@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,9 +40,13 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.eddiegulay.tempo.LauncherViewModel
+import io.eddiegulay.tempo.calendar.AgendaHighlight
 import io.eddiegulay.tempo.calendar.CalendarEvent
 import io.eddiegulay.tempo.calendar.CalendarFault
 import io.eddiegulay.tempo.calendar.Loadable
+import io.eddiegulay.tempo.calendar.agendaHighlight
+import io.eddiegulay.tempo.calendar.elapsedFraction
+import io.eddiegulay.tempo.calendar.minutesUntil
 import io.eddiegulay.tempo.calendar.displayTitle
 import io.eddiegulay.tempo.calendar.rememberCalendarPermissionState
 import io.eddiegulay.tempo.calendar.toEpochMillis
@@ -95,6 +100,8 @@ fun CalendarScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
     val today = now.toLocalDate()
     val nowMillis = now.toEpochMillis()
     val days = remember(events) { events.groupBy { it.date() }.toSortedMap() }
+    val todayEnd = today.plusDays(1).atStartOfDay().toEpochMillis()
+    val highlight = remember(events, nowMillis) { agendaHighlight(events, nowMillis, todayEnd) }
 
     Column(modifier.fillMaxSize()) {
         Row(
@@ -148,6 +155,19 @@ fun CalendarScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
                     // Clear the floating dock so the last card is never trapped beneath it.
                     contentPadding = PaddingValues(bottom = 96.dp),
                 ) {
+                    // The top card: what to be doing now, or what to get ready for. Its own key —
+                    // the same event also sits in the list below, and two items may not share one.
+                    highlight?.let { h ->
+                        item(key = "hero:${h.event.key}") {
+                            HighlightCard(
+                                highlight = h,
+                                nowMillis = nowMillis,
+                                today = today,
+                                onClick = { viewModel.composeEvent(h.event) },
+                                onThen = { viewModel.composeEvent(it) },
+                            )
+                        }
+                    }
                     days.forEach { (date, dayEvents) ->
                         item(key = "day:$date") { DayHeader(date, today, dayEvents.size) }
                         items(dayEvents, key = { it.key }) { event ->
@@ -163,6 +183,163 @@ fun CalendarScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
         }
     }
 }
+
+/**
+ * The agenda's top card — the one place on this page that answers "what now?" without scrolling.
+ *
+ * A running event gets the accent, the time left, a progress line that empties as it runs, and what
+ * comes after it today. An upcoming one says how soon. An all-day one says only that it is today.
+ */
+@Composable
+private fun HighlightCard(
+    highlight: AgendaHighlight,
+    nowMillis: Long,
+    today: LocalDate,
+    onClick: () -> Unit,
+    onThen: (CalendarEvent) -> Unit,
+) {
+    val c = LocalTempoColors.current
+    val s = LocalStrings.current
+    val event = highlight.event
+    val title = event.displayTitle(s)
+    val running = highlight is AgendaHighlight.Now
+
+    val label = when (highlight) {
+        is AgendaHighlight.Now -> s.calendar.ongoing
+        is AgendaHighlight.Next -> s.calendar.highlightNext
+        is AgendaHighlight.Today -> s.calendar.highlightToday
+    }
+    val timing = when (highlight) {
+        is AgendaHighlight.Now -> s.calendar.timeLeft(s.fmt.duration(minutesUntil(event.end, nowMillis) * 60))
+        is AgendaHighlight.Next ->
+            if (event.date() == today) {
+                s.calendar.startsIn(s.fmt.duration(minutesUntil(event.begin, nowMillis) * 60))
+            } else {
+                s.fmt.dayHeading(event.date(), today) + s.fmt.separator + s.fmt.clockAt(event.startDateTime())
+            }
+        is AgendaHighlight.Today -> s.calendar.allDay
+    }
+    val span = if (event.allDay) {
+        null
+    } else {
+        s.fmt.clockAt(event.startDateTime()) + " – " + s.fmt.clockAt(event.endDateTime())
+    }
+    val detail = listOfNotNull(span, event.location?.takeIf { it.isNotBlank() }).joinToString(s.fmt.separator)
+    val then = (highlight as? AgendaHighlight.Now)?.then
+    val description = listOfNotNull(label, title, timing, detail.ifBlank { null }).joinToString(s.fmt.listSeparator)
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 5.dp)
+            .background(c.card, TempoShapes.Card),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .pressable(if (then != null) SUMMARY_OVER_RULE else TempoShapes.Card, onClick = onClick)
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    role = Role.Button
+                }
+                // EventCard's inset: the label, the day headers and every card title share one left edge.
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    style = TextStyle(
+                        fontFamily = Mincho,
+                        fontSize = 12.sp,
+                        letterSpacing = track(4),
+                        color = if (running) c.accent else c.inkFaint,
+                    ),
+                )
+                Text(
+                    text = timing,
+                    style = TextStyle(fontFamily = Gothic, fontSize = 12.sp, letterSpacing = 1.sp, color = if (running) c.accent else c.inkSoft),
+                )
+            }
+            Text(
+                text = title,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = Mincho, fontSize = 22.sp, lineHeight = 30.sp, letterSpacing = 1.sp, color = c.ink),
+            )
+            if (detail.isNotBlank()) {
+                Text(
+                    text = detail,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, lineHeight = 19.5.sp, color = c.inkSoft),
+                )
+            }
+            if (running) {
+                val fraction = elapsedFraction(event, nowMillis)
+                Box(
+                    Modifier
+                        .padding(top = 6.dp)
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .background(c.hair, TempoShapes.Word),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(fraction)
+                            .height(2.dp)
+                            .background(c.accent, TempoShapes.Word),
+                    )
+                }
+            }
+        }
+        if (then != null) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp).height(1.dp).background(c.hair))
+            val thenTitle = then.displayTitle(s)
+            val thenTime = s.fmt.clockAt(then.startDateTime())
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .pressable(SUMMARY_UNDER_RULE, onClick = { onThen(then) })
+                    .clearAndSetSemantics {
+                        contentDescription = s.calendar.highlightThen + s.fmt.listSeparator + thenTitle + s.fmt.listSeparator + thenTime
+                        role = Role.Button
+                    }
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = s.calendar.highlightThen,
+                    style = TextStyle(fontFamily = Mincho, fontSize = 11.sp, letterSpacing = track(3), color = c.inkFaint),
+                )
+                Text(
+                    text = thenTitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                    style = TextStyle(fontFamily = Mincho, fontSize = 14.sp, color = c.inkSoft),
+                )
+                Text(
+                    text = thenTime,
+                    style = TextStyle(fontFamily = Gothic, fontSize = 12.sp, color = c.inkFaint),
+                )
+            }
+        }
+    }
+}
+
+/** The top half of the hero when a "then" row sits under it: only the upper corners round. */
+private val SUMMARY_OVER_RULE =
+    TempoShapes.Card.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp))
+
+/** The bottom half of the hero, under its hairline: only the lower corners round, with the card's. */
+private val SUMMARY_UNDER_RULE =
+    TempoShapes.Card.copy(topStart = CornerSize(0.dp), topEnd = CornerSize(0.dp))
 
 /** A quiet day divider: 今日 / 明日 / 水曜日 ・ 六月十九日, plus a count. One TalkBack node. */
 @Composable

@@ -372,6 +372,21 @@ the user's actual span, not left at zero because a recent window happened to be 
 This is the same failure as §Q9 and the corruption bug: an absence of recent rows being reported as an
 absence of history.
 
+## Q25 — The time cap is authorable, 5–60 minutes (focus pass, 2026-12-01)
+
+§Q19 left 制限時間 read-only until a range was documented. Here is the range: **five to sixty minutes,
+in one-minute steps**. Five is the shortest AMRAP that is still a workout rather than a test set.
+Sixty covers every published AMRAP this app is likely to hold. A stored cap outside the range is
+merged into the wheel per §Q21, never rewritten. The default stays 二十分 (`DEFAULT_TIME_CAP_SECONDS`).
+
+Ratified in the same pass, because they made "custom routines" fail on 保存:
+
+- **段階 is offered only on a draft that already has a program** (an edit or 写して作る of a built-in
+  段階 routine). The draft now carries `progressionProgramId`, so those edits save. A new routine
+  cannot have a program, so 段階 is not offered on one. This closes `PHASE-4-GAPS.md` §1.3.
+- **毎分増 gets a materialisation bound at save** (`storableDraft`), derived the way §Q18 derives
+  デス・バイ's: `floor(window / Σ sec-per-rep)`, at least one.
+
 ## Q4 — Numerals — **as specced, no change**
 
 Counts render kanji, countdowns render arabic, wheels render arabic mid-spin. This matches the flip

@@ -10,6 +10,7 @@ enum class SearchArea {
     Email,
     Calendar,
     Spotify,
+    Maps,
 }
 
 data class SearchAreas(
@@ -21,6 +22,7 @@ data class SearchAreas(
     val email: Boolean = true,
     val calendar: Boolean = true,
     val spotify: Boolean = true,
+    val maps: Boolean = true,
 ) {
     fun isOn(area: SearchArea): Boolean = when (area) {
         SearchArea.Apps -> apps
@@ -31,6 +33,7 @@ data class SearchAreas(
         SearchArea.Email -> email
         SearchArea.Calendar -> calendar
         SearchArea.Spotify -> spotify
+        SearchArea.Maps -> maps
     }
 
     fun with(area: SearchArea, on: Boolean): SearchAreas = when (area) {
@@ -42,5 +45,6 @@ data class SearchAreas(
         SearchArea.Email -> copy(email = on)
         SearchArea.Calendar -> copy(calendar = on)
         SearchArea.Spotify -> copy(spotify = on)
+        SearchArea.Maps -> copy(maps = on)
     }
 }

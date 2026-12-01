@@ -270,6 +270,7 @@ fun EventConfirmDialog(pending: PendingWrite, onConfirm: () -> Unit, onDismiss: 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = copy.heading,

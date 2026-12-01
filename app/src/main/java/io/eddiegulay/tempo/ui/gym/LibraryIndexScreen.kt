@@ -879,7 +879,12 @@ private fun RoutineCardRow(
             }
         }
 
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        DropdownMenu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            shape = TempoShapes.Card,
+            containerColor = c.bgSolid,
+        ) {
             items.forEach { item ->
                 DropdownMenuItem(
                     text = { Text(item.label(s), style = TextStyle(fontFamily = Mincho, color = c.ink)) },
@@ -935,6 +940,7 @@ private fun DeleteRoutineDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(text = copy.title, style = TextStyle(fontFamily = Mincho, fontSize = 22.sp, color = c.ink))
         },

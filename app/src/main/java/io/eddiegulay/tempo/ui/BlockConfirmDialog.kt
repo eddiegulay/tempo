@@ -50,6 +50,7 @@ fun BlockConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = s.block.confirmHeading(days),

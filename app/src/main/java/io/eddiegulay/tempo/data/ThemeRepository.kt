@@ -84,6 +84,7 @@ class ThemeRepository(private val context: Context) {
             email = prefs[areaEmail] ?: true,
             calendar = prefs[areaCalendar] ?: true,
             spotify = prefs[areaSpotify] ?: true,
+            maps = prefs[areaMaps] ?: true,
         )
     }
 
@@ -161,6 +162,7 @@ class ThemeRepository(private val context: Context) {
         SearchArea.Email -> areaEmail
         SearchArea.Calendar -> areaCalendar
         SearchArea.Spotify -> areaSpotify
+        SearchArea.Maps -> areaMaps
     }
 
     private companion object {
@@ -175,5 +177,6 @@ class ThemeRepository(private val context: Context) {
         val areaEmail = booleanPreferencesKey("search_area_email")
         val areaCalendar = booleanPreferencesKey("search_area_calendar")
         val areaSpotify = booleanPreferencesKey("search_area_spotify")
+        val areaMaps = booleanPreferencesKey("search_area_maps")
     }
 }

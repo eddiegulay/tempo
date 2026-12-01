@@ -92,6 +92,7 @@ object StringsEn : Strings {
         override val handOffSearchGoogle = "Search Google"
         override val handOffComposeEmail = "Write email"
         override val handOffSearchMail = "Search mail"
+        override val handOffSearchMaps = "Search Maps"
         override val handOffCalendarSection = "agenda"
         override val peopleSection = "people"
         override val spotifySection = "Spotify"
@@ -114,7 +115,7 @@ object StringsEn : Strings {
     override val searchAreas = object : SearchAreasStrings {
         override val kana = null
         override val title = "Search areas"
-        override val subtitle = "What Search may look through. Contacts are read from the device. Email and the web are handed to other apps. Calendar uses the agenda Tempo already reads. Spotify shows a few titles, then opens Spotify for more."
+        override val subtitle = "What Search may look through. Contacts are read from the device. Email and the web are handed to other apps. Calendar uses the agenda Tempo already reads. Spotify shows a few titles, then opens Spotify for more. Maps hands a place name to your maps app."
         override val toggleOn = "On"
         override val toggleOff = "Off"
         override val calendarNeedsAccess = "Needs calendar access"
@@ -127,6 +128,7 @@ object StringsEn : Strings {
         override val email = "Email"
         override val calendar = "Calendar"
         override val spotify = "Spotify"
+        override val maps = "Maps"
     }
 
     override val dialog = object : DialogStrings {

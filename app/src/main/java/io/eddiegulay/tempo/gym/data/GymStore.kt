@@ -39,6 +39,7 @@ import io.eddiegulay.tempo.gym.RoutineDraft
 import io.eddiegulay.tempo.gym.RoutineSnapshot
 import io.eddiegulay.tempo.gym.RoutineStation
 import io.eddiegulay.tempo.gym.RoutineSummary
+import io.eddiegulay.tempo.gym.storableDraft
 import io.eddiegulay.tempo.gym.SegmentResult
 import io.eddiegulay.tempo.gym.SegmentResultDraft
 import io.eddiegulay.tempo.gym.SessionDetail
@@ -1654,7 +1655,8 @@ internal class GymStore private constructor(
 
     // ─── Writes that need more than one statement ───────────────────────────────────────────────
 
-    private fun insertVersion(database: SQLiteDatabase, routineId: String, draft: RoutineDraft): Long {
+    private fun insertVersion(database: SQLiteDatabase, routineId: String, authored: RoutineDraft): Long {
+        val draft = storableDraft(authored) { ExerciseCatalogSource.byId(it)?.secondsPerRep }
         val shapes = draft.stations.map {
             StationShape(it.exerciseId, it.measure, it.reps, it.seconds, it.note)
         }
@@ -1678,8 +1680,9 @@ internal class GymStore private constructor(
                 put("rest_between_rounds", draft.restBetweenRounds)
                 put("prepare_sec", draft.prepareSeconds)
                 // FIXED_SETS is the only engine a progression attaches to, and the CHECK says so.
-                // A user routine has none, which is why the builder cannot offer that engine.
-                putNull("progression_program_id")
+                // `storableDraft` keeps the id for 段階 (a copy or edit of a built-in) and drops it
+                // for everything else.
+                put("progression_program_id", draft.progressionProgramId)
                 put("primary_metric", defaultMetricFor(draft.engine).name)
                 put("station_count", draft.stations.size)
                 put(
@@ -1706,7 +1709,7 @@ internal class GymStore private constructor(
                         restBetweenStations = draft.restBetweenStations,
                         restBetweenRounds = draft.restBetweenRounds,
                         prepareSeconds = draft.prepareSeconds,
-                        progressionProgramId = null,
+                        progressionProgramId = draft.progressionProgramId,
                         stations = shapes,
                     ),
                 )
@@ -2054,6 +2057,7 @@ internal class GymStore private constructor(
         restBetweenStations = restBetweenStations,
         restBetweenRounds = restBetweenRounds,
         prepareSeconds = prepareSeconds,
+        progressionProgramId = progressionProgramId,
     )
 
     /**

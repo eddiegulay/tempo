@@ -746,6 +746,7 @@ fun RecordsHistoryScreen(
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             containerColor = c.bgSolid,
+            shape = TempoShapes.Sheet,
             title = {
                 Text(copy.title, style = TextStyle(fontFamily = Mincho, fontSize = 22.sp, color = c.ink))
             },
@@ -1002,7 +1003,12 @@ private fun SessionCard(
             }
         }
 
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        DropdownMenu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            shape = TempoShapes.Card,
+            containerColor = c.bgSolid,
+        ) {
             HISTORY_MENU_ITEMS.forEach { item ->
                 DropdownMenuItem(
                     text = { Text(item.label(s), style = TextStyle(fontFamily = Mincho, color = c.ink)) },

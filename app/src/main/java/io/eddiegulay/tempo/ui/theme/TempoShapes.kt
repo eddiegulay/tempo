@@ -4,7 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 /**
- * The four corners Tempo draws, named once.
+ * The five corners Tempo draws, named once.
  *
  * Every pressable control has to hand [pressable] the *same* shape it fills or borders with,
  * or the wash and the fill disagree by a pixel or two at every corner. Before this file that shape was
@@ -12,9 +12,14 @@ import androidx.compose.ui.unit.dp
  * press radius agreed with its card radius only for as long as nobody edited one of them. These are
  * the numbers the app already used; what is new is that there is one copy of each.
  *
- * There are four because the app has four kinds of touchable thing, and no more: a card, a row, a
- * word, and a glyph in a box. A fifth entry should be treated as evidence that a control is fighting
- * the design rather than as a gap in this list.
+ * Four are for the kinds of touchable thing the app has: a card, a row, a word, and a glyph in a box.
+ * The fifth, [Sheet], is for what floats *over* the page. It was missing, so Material picked a corner
+ * for every dialog (28dp) and menu (4dp) on its own. A sixth entry should be treated as evidence that a
+ * control is fighting the design rather than as a gap in this list.
+ *
+ * The scale, largest to smallest: Sheet 22 · Card 18 · Glyph 16 · Row 14 — with Word a pill. Each
+ * step is a containment step: a row inside a card sits 4dp tighter than the card around it, so the
+ * two curves look concentric rather than fighting.
  *
  * *Rejected* — a Material 3 `Shapes` in a `MaterialTheme`. Tempo deliberately provides no `ColorScheme`
  * (see [InkPress]); adopting Material's shape scale would mean adopting its `extraSmall … extraLarge`
@@ -58,4 +63,11 @@ object TempoShapes {
      * stating it here keeps the number from being re-guessed if one of them ever grows a wash.
      */
     val Glyph: RoundedCornerShape = RoundedCornerShape(16.dp)
+
+    /**
+     * Anything that floats over the page: every `AlertDialog`, and the player's bottom sheet (with its
+     * lower corners squared against the screen edge). One step rounder than [Card], because a sheet
+     * holds cards and rows and must read as the outer shape.
+     */
+    val Sheet: RoundedCornerShape = RoundedCornerShape(22.dp)
 }

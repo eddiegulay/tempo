@@ -171,6 +171,7 @@ interface SearchStrings {
     val handOffSearchGoogle: String
     val handOffComposeEmail: String
     val handOffSearchMail: String
+    val handOffSearchMaps: String
     val handOffCalendarSection: String
     val peopleSection: String
     val spotifySection: String
@@ -207,6 +208,7 @@ interface SearchAreasStrings {
     val email: String
     val calendar: String
     val spotify: String
+    val maps: String
 }
 
 /** Modal dialogs. */

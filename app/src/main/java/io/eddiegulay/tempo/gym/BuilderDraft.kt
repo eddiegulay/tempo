@@ -113,9 +113,8 @@ fun structuralHash(draft: RoutineDraft): Int = structuralHashOf(
     restBetweenStations = draft.restBetweenStations,
     restBetweenRounds = draft.restBetweenRounds,
     prepareSeconds = draft.prepareSeconds,
-    // A user routine never attaches to a progression program — `FIXED_SETS` is the only engine that
-    // can and `saveRoutine` writes null for every draft, so there is nothing here to vary.
-    progressionProgramId = null,
+    // Only a 段階 version stores its program, so only a 段階 draft's program is part of its shape.
+    progressionProgramId = draft.progressionProgramId.takeIf { draft.engine == Engine.FIXED_SETS },
     stations = draft.stations.map { StationShape(it.exerciseId, it.measure, it.reps, it.seconds, it.note) },
 )
 
@@ -177,7 +176,50 @@ fun canAddStation(draft: RoutineDraft): Boolean = draft.stations.size < STATION_
  *   half-empty draft over a real routine, which is the one bug in this page that cannot be undone.
  */
 fun canSave(draft: RoutineDraft, saving: Boolean = false, routineLoaded: Boolean = true): Boolean =
-    draft.name.isNotBlank() && draft.stations.isNotEmpty() && !saving && routineLoaded
+    draft.name.isNotBlank() && draft.stations.isNotEmpty() && !saving && routineLoaded &&
+        (draft.engine != Engine.FIXED_SETS || draft.progressionProgramId != null)
+
+/**
+ * The draft as `routine_version` will hold it, made to satisfy the table's CHECKs.
+ *
+ * `migrateDraft` leaves `rounds` null for 毎分増 and 段階 because neither has a round count to *show*,
+ * but `CHECK (rounds IS NOT NULL OR time_cap_sec IS NOT NULL)` needs one of the two. Before this,
+ * both engines failed on 保存 with nothing to say why.
+ *
+ * - **毎分増**: always re-derived — a materialisation bound, derived exactly as デス・バイ's is (`DECISIONS.md` §Q18): the
+ *   last minute whose prescription — *m* reps of every station — still fits in its own window at
+ *   catalogue pace. Never a prescription; the fail-out ends the workout first.
+ * - **段階** and anything else: one, the floor of the 巡数 wheel.
+ *
+ * The program id is written only for 段階, because the CHECK is an equality: a draft switched away
+ * from 段階 must stop naming its program.
+ *
+ * @param secondsPerRep the catalogue's pace for an exercise, null when unknown.
+ */
+fun storableDraft(draft: RoutineDraft, secondsPerRep: (String) -> Double?): RoutineDraft {
+    val rounds = when {
+        // Always re-derived: the compiler lays `1..rounds` minutes, and the user has no row to change
+        // the bound, so a station edit must move it rather than leave the old one standing.
+        draft.engine == Engine.EMOM_ASCENDING && draft.timeCapSeconds == null ->
+            ascendingRoundsBound(draft, secondsPerRep)
+        draft.rounds != null || draft.timeCapSeconds != null -> draft.rounds
+        else -> 1
+    }
+    return draft.copy(
+        rounds = rounds,
+        progressionProgramId = draft.progressionProgramId.takeIf { draft.engine == Engine.FIXED_SETS },
+    )
+}
+
+/** Fallback pace when an exercise's is unknown: §F.1's slowest catalogued rep is in this region. */
+private const val UNKNOWN_SECONDS_PER_REP = 4.0
+
+internal fun ascendingRoundsBound(draft: RoutineDraft, secondsPerRep: (String) -> Double?): Int {
+    val window = draft.intervalSeconds ?: DEFAULT_INTERVAL_SECONDS
+    val perMinute = draft.stations.sumOf { secondsPerRep(it.exerciseId) ?: UNKNOWN_SECONDS_PER_REP }
+    if (perMinute <= 0.0) return 1
+    return kotlin.math.floor(window / perMinute).toInt().coerceAtLeast(1)
+}
 
 // ─── Changing the engine ────────────────────────────────────────────────────────────────────────
 
@@ -432,6 +474,15 @@ fun secondOptions(strings: Strings): List<WheelOption> = SECOND_OPTIONS.getValue
 fun roundOptions(strings: Strings): List<WheelOption> = ROUND_OPTIONS.getValue(strings.lang)
 
 /**
+ * 制限時間's wheel: five to sixty minutes, a minute at a time (`DECISIONS.md` §Q25, which supplies the
+ * range §Q19 was waiting for). Labelled with `fmt.duration`, the same formatter `engineRows` uses for
+ * the row the wheel unfolds from, so the closed row and the open wheel say the same words.
+ */
+fun timeCapOptions(strings: Strings): List<WheelOption> = TIME_CAP_OPTIONS.getValue(strings.lang)
+
+fun timeCapWheelValueLabel(seconds: Int, strings: Strings): String = strings.fmt.duration(seconds)
+
+/**
  * The four wheel labels, in one block because `DECISIONS.md` §Q10 is one rule.
  *
  * **These used to be eight functions.** `BuilderScreen` carried a second copy of all four so that
@@ -487,6 +538,7 @@ private val ROUND_REST_OPTIONS = wheelPerLanguage(0..300, 15, ::restWheelValueLa
 private val REP_OPTIONS = wheelPerLanguage(1..100, 1, ::repWheelValueLabel)
 private val SECOND_OPTIONS = wheelPerLanguage(5..300, 5, ::secondWheelValueLabel)
 private val ROUND_OPTIONS = wheelPerLanguage(1..20, 1, ::roundWheelValueLabel)
+private val TIME_CAP_OPTIONS = wheelPerLanguage(5 * 60..60 * 60, 60, ::timeCapWheelValueLabel)
 
 private fun wheelPerLanguage(
     range: IntRange,

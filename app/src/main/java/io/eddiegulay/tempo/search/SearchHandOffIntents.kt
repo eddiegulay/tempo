@@ -112,6 +112,12 @@ fun resolveHandOffIntent(
         }
         HandOffKind.SearchGoogle -> Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q)
         HandOffKind.ComposeEmail -> Intent(Intent.ACTION_SENDTO, Uri.parse(mailtoUri(q)))
+        HandOffKind.SearchMaps -> {
+            if (!availability.mapsAllowed) return null
+            val geo = Intent(Intent.ACTION_VIEW, Uri.parse(mapsGeoUri(q)))
+            if (geo.resolveActivity(context.packageManager) != null) geo
+            else Intent(Intent.ACTION_VIEW, Uri.parse(mapsWebUri(q)))
+        }
         HandOffKind.SearchMail -> {
             val pkg = availability.mailPackage ?: return null
             Intent(Intent.ACTION_SEARCH)

@@ -24,6 +24,7 @@ import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
 import java.util.Locale
 import kotlinx.coroutines.delay
+import io.eddiegulay.tempo.ui.theme.TempoShapes
 
 /**
  * Shown when the user tries to un-hide an app whose 10-day block hasn't elapsed. A live countdown to
@@ -49,6 +50,7 @@ fun BlockedInfoDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = s.block.blockedHeading,

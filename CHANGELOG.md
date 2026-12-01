@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-01
+
+### Added
+- **Maps in Search.** A new Search area. A place-shaped query offers 地図で探す / Search Maps, which
+  hands the words to your maps app (`geo:`), or to Google Maps on the web if none is installed. It is
+  a hand-off, not a lookup: Tempo opens no new network connection. A blocked maps app turns it off.
+- **予定 opens on what matters now.** A card at the top of the agenda shows the event in progress
+  (time left, a line that empties as it runs, and what comes next today), or else the next event,
+  or else today's all-day event.
+- **鍛錬 opens on what you have done.** A card at the top shows your streak, this week's sessions
+  and time, eight weeks of bars, and your lifetime total. Tap it for 記録. It appears after your
+  first session.
+- 制限時間 (time cap) can be set in the routine builder: 5 to 60 minutes.
+
+### Fixed
+- Routines on 毎分増 (EMOM ascending) failed to save from the builder.
+- Editing, copying or duplicating a built-in 段階 routine failed to save. 段階 is
+  no longer offered on a new routine, because a new routine has no program to follow.
+
+### Changed
+- Corners follow one scale. Dialogs and the player's sheet are 22dp (dialogs were Material's 28dp),
+  and menus are 18dp like cards (they were Material's 4dp) on the paper colour instead of Material's.
+
 ## [0.7.0] - 2026-10-11
 
 ### Changed
@@ -311,7 +334,8 @@ All notable changes to this project are documented here. The format is based on
 - Open-source scaffolding: README, MIT license, contribution guide, code of conduct, CI, issue/PR
   templates, and editor config.
 
-[Unreleased]: https://github.com/eddiegulay/tempo/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/eddiegulay/tempo/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/eddiegulay/tempo/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/eddiegulay/tempo/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/eddiegulay/tempo/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/eddiegulay/tempo/compare/v0.4.0...v0.5.0

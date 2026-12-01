@@ -56,6 +56,7 @@ fun LanguageDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         text = {
             Column {
                 LanguageRow(

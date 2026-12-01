@@ -207,4 +207,5 @@ private fun areaLabel(copy: SearchAreasStrings, area: SearchArea): String = when
     SearchArea.Email -> copy.email
     SearchArea.Calendar -> copy.calendar
     SearchArea.Spotify -> copy.spotify
+    SearchArea.Maps -> copy.maps
 }

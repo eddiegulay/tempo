@@ -120,6 +120,13 @@ fun GymHomeScreen(gym: GymViewModel, modifier: Modifier = Modifier) {
     val writeFault by gym.writeFault.collectAsStateWithLifecycle()
     val prefs by gym.prefs.collectAsStateWithLifecycle()
 
+    // The stats card's three reads — the same ones 記録 draws, so the two pages cannot disagree.
+    val streakFlow = remember(gym) { gym.repository.streak() }
+    val streak by streakFlow.collectAsStateWithLifecycle(initialValue = Loadable.Loading)
+    val weeklyFlow = remember(gym) { gym.repository.weeklySeries(STATS_WEEKS) }
+    val weekly by weeklyFlow.collectAsStateWithLifecycle(initialValue = Loadable.Loading)
+    val lifetime by gym.lifetimeSummary.collectAsStateWithLifecycle()
+
     // "GYM.HOME has appeared" — re-read the open-session row and raise the prompt if one is owed. The
     // page leaves composition whenever a route is pushed over it, so this fires on every arrival; the
     // ViewModel is what makes it ask **once per session id** rather than once per arrival.
@@ -242,6 +249,17 @@ fun GymHomeScreen(gym: GymViewModel, modifier: Modifier = Modifier) {
                             gym.go(GymRoute.Session(row.routineId, resume = true))
                         },
                     )
+
+                    trainingStatsOrNull(
+                        everTrained = ready.everTrained,
+                        streak = streak.valueOrNull(),
+                        weeks = weekly.valueOrNull(),
+                        lifetime = lifetime.valueOrNull(),
+                    )?.let { stats ->
+                        item(key = "stats") {
+                            TrainingStatsCard(stats = stats, onOpen = { gym.selectTab(GymTab.Records) })
+                        }
+                    }
 
                     sections.forEach { section ->
                         item(key = "section:${section.keyPrefix}") {
@@ -786,6 +804,7 @@ private fun RoutineMenu(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = card.displayName(s),
@@ -858,6 +877,7 @@ private fun DeleteRoutineDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = copy.title,

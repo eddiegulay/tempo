@@ -441,7 +441,12 @@ private fun AppRow(viewModel: LauncherViewModel, app: AppInfo) {
             }
         }
 
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        DropdownMenu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            shape = TempoShapes.Card,
+            containerColor = c.bgSolid,
+        ) {
             DropdownMenuItem(
                 text = { Text(s.search.appInfo, style = TextStyle(fontFamily = Mincho, color = c.ink)) },
                 onClick = {
@@ -584,6 +589,7 @@ private fun handOffCopy(kind: HandOffKind, query: String, strings: SearchStrings
         HandOffKind.SearchGoogle -> HandOffCopy(AppGlyphs.Globe, strings.handOffSearchGoogle, q)
         HandOffKind.ComposeEmail -> HandOffCopy(AppGlyphs.Mail, strings.handOffComposeEmail, q)
         HandOffKind.SearchMail -> HandOffCopy(AppGlyphs.Mail, strings.handOffSearchMail, q)
+        HandOffKind.SearchMaps -> HandOffCopy(AppGlyphs.Map, strings.handOffSearchMaps, q)
     }
 }
 

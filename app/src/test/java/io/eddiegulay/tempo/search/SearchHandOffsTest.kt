@@ -30,7 +30,7 @@ class SearchHandOffsTest {
     }
 
     @Test
-    fun `a name with no app match offers contacts WhatsApp mail and Google`() {
+    fun `a name with no app match offers contacts WhatsApp mail Google and Maps`() {
         val hits = visibleHandOffs("Mina Okello", emptyList(), allOpen)
         assertEquals(
             listOf(
@@ -38,6 +38,7 @@ class SearchHandOffsTest {
                 HandOffKind.SearchWhatsApp,
                 HandOffKind.SearchMail,
                 HandOffKind.SearchGoogle,
+                HandOffKind.SearchMaps,
             ),
             hits,
         )
@@ -167,5 +168,29 @@ class SearchHandOffsTest {
             dir = dir.parentFile
         }
         throw AssertionError("$relative not found from ${System.getProperty("user.dir")}")
+    }
+
+    @Test
+    fun `a place query offers Maps unless the area is off or a maps app is blocked`() {
+        assertTrue(visibleHandOffs("kariakoo market", emptyList(), allOpen).contains(HandOffKind.SearchMaps))
+        assertFalse(
+            visibleHandOffs("kariakoo market", emptyList(), allOpen, SearchAreas(maps = false))
+                .contains(HandOffKind.SearchMaps),
+        )
+        val blocked = handOffAvailability(
+            installedPackages = listOf("com.google.android.apps.maps"),
+            blockaded = listOf("com.google.android.apps.maps"),
+        )
+        assertFalse(blocked.mapsAllowed)
+        assertFalse(visibleHandOffs("kariakoo market", emptyList(), blocked).contains(HandOffKind.SearchMaps))
+    }
+
+    @Test
+    fun `maps uris carry the query encoded`() {
+        assertEquals("geo:0,0?q=kariakoo%20market", mapsGeoUri("  kariakoo   market "))
+        assertEquals(
+            "https://www.google.com/maps/search/?api=1&query=kariakoo%20market",
+            mapsWebUri("kariakoo market"),
+        )
     }
 }

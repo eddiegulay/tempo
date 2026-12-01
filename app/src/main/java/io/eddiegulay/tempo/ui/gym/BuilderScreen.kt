@@ -105,6 +105,9 @@ import io.eddiegulay.tempo.gym.restOptions
 import io.eddiegulay.tempo.gym.restWheelValueLabel
 import io.eddiegulay.tempo.gym.roundOptions
 import io.eddiegulay.tempo.gym.roundWheelValueLabel
+import io.eddiegulay.tempo.gym.timeCapOptions
+import io.eddiegulay.tempo.gym.timeCapWheelValueLabel
+import io.eddiegulay.tempo.gym.DEFAULT_TIME_CAP_SECONDS
 import io.eddiegulay.tempo.gym.setSecondsLabel
 import io.eddiegulay.tempo.gym.structuralHash
 import io.eddiegulay.tempo.i18n.LocalStrings
@@ -353,10 +356,10 @@ internal fun builderDraftSurvives(stack: List<GymRoute>): Boolean =
     stack.any { it is GymRoute.Builder || it is GymRoute.StationPicker }
 
 /**
- * A stored routine as the builder holds it.
+ * A stored routine as the builder holds it — everything the version froze, **including** its program.
  *
- * Everything the version froze, and nothing it did not: `progressionProgramId` is dropped because a
- * user routine cannot attach to a program and `structuralHash` already assumes null for every draft.
+ * The program id used to be dropped here, which made every edit or 写して作る of a 段階 routine
+ * unsaveable: the store's CHECK requires a 段階 version to name its program.
  */
 internal fun draftOf(snapshot: RoutineSnapshot, routineId: String): RoutineDraft = RoutineDraft(
     routineId = routineId,
@@ -371,6 +374,7 @@ internal fun draftOf(snapshot: RoutineSnapshot, routineId: String): RoutineDraft
     restBetweenStations = snapshot.restBetweenStations,
     restBetweenRounds = snapshot.restBetweenRounds,
     prepareSeconds = snapshot.prepareSeconds,
+    progressionProgramId = snapshot.progressionProgramId,
 )
 
 /**
@@ -670,11 +674,20 @@ internal val ENGINE_CHOICES = listOf(
     Engine.AMRAP,
 )
 
+/**
+ * The chips a given draft may offer. 段階 reads its sets from a progression program, and only the
+ * built-in 段階 routines carry one — so it appears only on a draft that already has a program to keep.
+ * Offering it on a new routine was a button that always ended in 保存できませんでした.
+ */
+internal fun engineChoicesFor(draft: RoutineDraft): List<Engine> =
+    if (draft.progressionProgramId != null) ENGINE_CHOICES
+    else ENGINE_CHOICES - Engine.FIXED_SETS
+
 /** §3 edge case 1: the row height is fixed so the drag maths needs no measurement pass. */
 private val STATION_ROW_HEIGHT = 56.dp
 
 /** Which `PickerRow` is unfolded. Exactly one, ever — §3's `WheelOpen` state. */
-internal enum class BuilderRow { Engine, StationRest, RoundRest, Rounds }
+internal enum class BuilderRow { Engine, StationRest, RoundRest, Rounds, TimeCap }
 
 /**
  * Which wheel an engine row unfolds into, or **null** for a row the builder can only state.
@@ -702,12 +715,8 @@ internal fun builderRowControl(kind: EngineRowKind, engine: Engine): BuilderRow?
     // 巡数 is a wheel only where it is a number. 時間内 answers it with 時間内で — "as many as fit" is
     // not a value on a wheel — and reads out as the row `engineRows` wrote.
     EngineRowKind.ROUNDS -> if (engine == Engine.AMRAP) null else BuilderRow.Rounds
-    // 制限時間. **There is no wheel for it**: §3 edge case 11 lists the ranges for the station rest, the
-    // round rest, 巡数, 回数 and 秒数 and gives none for a time cap, and inventing one would be
-    // inventing numbers. Every AMRAP authored here therefore carries `migrateDraft`'s documented 二十分
-    // default and the row states it. Reported — it needs a range in §3 before it can be dialled,
-    // exactly as 毎分's window needed a name it never got (`DECISIONS.md` §Q16).
-    EngineRowKind.TIME_CAP -> null
+    // 制限時間: five to sixty minutes, a minute at a time — `DECISIONS.md` §Q25.
+    EngineRowKind.TIME_CAP -> BuilderRow.TimeCap
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1004,6 +1013,7 @@ private fun BuilderBody(
 
         EnginePickerRow(
             engine = draft.engine,
+            choices = engineChoicesFor(draft),
             expanded = expanded == BuilderRow.Engine,
             onToggle = { toggle(BuilderRow.Engine) },
             onSelect = { engine -> holder.selectEngine(engine, s) },
@@ -1064,7 +1074,18 @@ private fun BuilderBody(
                     onSelect = { rounds -> holder.edit { it.copy(rounds = rounds) } },
                 )
 
-                // 制限時間, and AMRAP's 巡数 / 時間内で. Not greyed and not hidden: both are true
+                BuilderRow.TimeCap -> WheelRow(
+                    label = row.label,
+                    value = row.value,
+                    options = timeCapOptions(s),
+                    selected = draft.timeCapSeconds ?: DEFAULT_TIME_CAP_SECONDS,
+                    labelFor = { timeCapWheelValueLabel(it, s) },
+                    expanded = expanded == BuilderRow.TimeCap,
+                    onToggle = { toggle(BuilderRow.TimeCap) },
+                    onSelect = { seconds -> holder.edit { it.copy(timeCapSeconds = seconds) } },
+                )
+
+                // AMRAP's 巡数 / 時間内で. Not greyed and not hidden: both are true
                 // statements about the routine, and hiding them would leave the estimate below claiming
                 // a duration with nothing on the page to account for it.
                 BuilderRow.Engine, null -> ReadOnlyRow(row.label, row.value)
@@ -1140,6 +1161,7 @@ private fun NameField(value: String, autoFocus: Boolean, onChange: (String) -> U
 @Composable
 private fun EnginePickerRow(
     engine: Engine,
+    choices: List<Engine>,
     expanded: Boolean,
     onToggle: () -> Unit,
     onSelect: (Engine) -> Unit,
@@ -1173,7 +1195,7 @@ private fun EnginePickerRow(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ENGINE_CHOICES.forEach { choice ->
+                choices.forEach { choice ->
                     val selected = choice == engine
                     Box(
                         modifier = Modifier
@@ -1719,6 +1741,7 @@ private fun DiscardDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = s.gymBuilder.discardTitle,

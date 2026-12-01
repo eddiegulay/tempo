@@ -1385,6 +1385,7 @@ private fun DetailDeleteDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = state.title,

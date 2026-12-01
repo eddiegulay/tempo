@@ -75,6 +75,7 @@ object StringsJa : Strings {
         override val handOffSearchGoogle = "Googleで探す"
         override val handOffComposeEmail = "メールを書く"
         override val handOffSearchMail = "メールを検索"
+        override val handOffSearchMaps = "地図で探す"
         override val handOffCalendarSection = "予定"
         override val peopleSection = "ひと"
         override val spotifySection = "Spotify"
@@ -97,7 +98,7 @@ object StringsJa : Strings {
     override val searchAreas = object : SearchAreasStrings {
         override val kana = "はんい"
         override val title = "検索の範囲"
-        override val subtitle = "検索が見にいく先。連絡先は端末から読みます。メールとウェブはほかのアプリへ渡します。予定はTempoがすでに読んでいる日程です。Spotifyは曲名とアーティストを数件出し、続きはSpotifyで開きます。"
+        override val subtitle = "検索が見にいく先。連絡先は端末から読みます。メールとウェブはほかのアプリへ渡します。予定はTempoがすでに読んでいる日程です。Spotifyは曲名とアーティストを数件出し、続きはSpotifyで開きます。地図は場所の名前を地図アプリへ渡します。"
         override val toggleOn = "入"
         override val toggleOff = "切"
         override val calendarNeedsAccess = "カレンダーへのアクセスが必要です"
@@ -110,6 +111,7 @@ object StringsJa : Strings {
         override val email = "メール"
         override val calendar = "予定"
         override val spotify = "Spotify"
+        override val maps = "地図"
     }
 
     override val dialog = object : DialogStrings {

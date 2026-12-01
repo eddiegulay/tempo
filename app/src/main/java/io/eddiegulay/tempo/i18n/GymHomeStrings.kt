@@ -231,11 +231,37 @@ interface GymHomeStrings {
      * tempting and wrong**: this app never deletes silently.
      */
     val promptLeave: String
+
+    // ─── the stats card at the top of 鍛錬 ──────────────────────────────────────────────────────
+
+    /** 連続 — the streak tile's caption. */
+    val statsStreak: String
+
+    /** The streak tile's value when there is no streak to report. An invitation, never 〇日. */
+    val statsStreakStart: String
+
+    /** 今週 — the tile counting this week's sessions. */
+    val statsThisWeek: String
+
+    /** 今週の時間 — the tile summing this week's active time. */
+    val statsWeekTime: String
+
+    /** The caption under the eight-week bars. */
+    val statsWeeksCaption: String
+
+    /** The card's spoken hint: it opens 記録. */
+    val statsOpenRecords: String
 }
 
 internal object JaGymHome : GymHomeStrings {
 
     override val title = "鍛錬"
+    override val statsStreak = "連続"
+    override val statsStreakStart = "今日から"
+    override val statsThisWeek = "今週"
+    override val statsWeekTime = "今週の時間"
+    override val statsWeeksCaption = "この八週"
+    override val statsOpenRecords = "記録を開く"
     override val loading = "読み込み中"
     override val actionCreate = "作る"
     override val createDescription = "型を作る"
@@ -296,6 +322,12 @@ internal object JaGymHome : GymHomeStrings {
 internal object EnGymHome : GymHomeStrings {
 
     override val title = "Training"
+    override val statsStreak = "Streak"
+    override val statsStreakStart = "Start today"
+    override val statsThisWeek = "This week"
+    override val statsWeekTime = "Time this week"
+    override val statsWeeksCaption = "Last 8 weeks"
+    override val statsOpenRecords = "Open records"
     override val loading = "Loading"
 
     // 作る is "make". The header has room for one accent word beside 設定 and the empty state repeats

@@ -386,11 +386,11 @@ class BuilderScreenTest {
     }
 
     @Test
-    fun `時間内 states its rounds and its cap rather than dialling them`() {
-        // 時間内で is not a value on a wheel, and §3 edge case 11 gives no range for a 制限時間 — so
-        // both rows are read-only, in either language, for the same reason and not by falling through.
+    fun `時間内 states its rounds and dials its cap`() {
+        // 時間内で is not a value on a wheel, so 巡数 stays read-only. 制限時間 has a range since
+        // `DECISIONS.md` §Q25 and is a wheel.
         assertNull(builderRowControl(EngineRowKind.ROUNDS, Engine.AMRAP))
-        assertNull(builderRowControl(EngineRowKind.TIME_CAP, Engine.AMRAP))
+        assertEquals(BuilderRow.TimeCap, builderRowControl(EngineRowKind.TIME_CAP, Engine.AMRAP))
         // …and 巡数 is a wheel everywhere else it appears.
         for (engine in Engine.entries.filter { it != Engine.AMRAP }) {
             assertEquals(engine.name, BuilderRow.Rounds, builderRowControl(EngineRowKind.ROUNDS, engine))

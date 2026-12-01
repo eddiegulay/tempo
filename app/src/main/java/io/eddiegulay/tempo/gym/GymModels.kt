@@ -491,6 +491,12 @@ data class RoutineDraft(
     val restBetweenStations: Int,
     val restBetweenRounds: Int,
     val prepareSeconds: Int,
+    /**
+     * The program a 段階 routine reads its sets from. Only a built-in can supply one, so a draft carries
+     * it only when it was opened from (or copied from) a 段階 routine. Without it the store's
+     * `CHECK ((engine = 'FIXED_SETS') = (progression_program_id IS NOT NULL))` refuses the save.
+     */
+    val progressionProgramId: String? = null,
 )
 
 // ─── Progressions ───────────────────────────────────────────────────────────────────────────────

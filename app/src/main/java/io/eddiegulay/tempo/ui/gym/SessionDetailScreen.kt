@@ -430,6 +430,7 @@ fun SessionDetailScreen(
         AlertDialog(
             onDismissRequest = { confirmingDelete = false },
             containerColor = c.bgSolid,
+            shape = TempoShapes.Sheet,
             title = {
                 Text(copy.title, style = TextStyle(fontFamily = Mincho, fontSize = 22.sp, color = c.ink))
             },

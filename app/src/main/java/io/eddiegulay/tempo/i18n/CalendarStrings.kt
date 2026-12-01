@@ -76,6 +76,23 @@ interface CalendarStrings {
     /** This event is running right now — the page's one use of the accent. */
     val ongoing: String
 
+    // ─── the top card ───────────────────────────────────────────────────────────────────────────
+
+    /** The hero's label when the next timed event has not started yet. */
+    val highlightNext: String
+
+    /** The hero's label for an all-day event covering today, when nothing timed is left. */
+    val highlightToday: String
+
+    /** The line under a running event naming what follows it today. */
+    val highlightThen: String
+
+    /** Time left in a running event. @param duration already formatted by `fmt.duration`. */
+    fun timeLeft(duration: String): String
+
+    /** How soon the next event starts, when it is today. @param duration from `fmt.duration`. */
+    fun startsIn(duration: String): String
+
     /**
      * What an event with no title *looks like*. **Never what an event with no title is.**
      *
@@ -172,6 +189,11 @@ internal object JaCalendar : CalendarStrings {
     override fun allDayUntil(lastDay: String) = "終日 ・ ${lastDay}まで"
     override val recurring = "繰り返し"
     override val ongoing = "いま"
+    override val highlightNext = "つぎ"
+    override val highlightToday = "今日"
+    override val highlightThen = "そのあと"
+    override fun timeLeft(duration: String) = "あと ${duration}"
+    override fun startsIn(duration: String) = "${duration}後"
     override val untitled = "（無題）"
 
     override val accessTitle = "予定へのアクセス"
@@ -213,6 +235,11 @@ internal object EnCalendar : CalendarStrings {
     override fun allDayUntil(lastDay: String) = "All day · until $lastDay"
     override val recurring = "Repeats"
     override val ongoing = "Now"
+    override val highlightNext = "Next"
+    override val highlightToday = "Today"
+    override val highlightThen = "Then"
+    override fun timeLeft(duration: String) = "$duration left"
+    override fun startsIn(duration: String) = "in $duration"
 
     /** Google Calendar's own English word for the same absence, so the two agree on the user's device. */
     override val untitled = "(No title)"

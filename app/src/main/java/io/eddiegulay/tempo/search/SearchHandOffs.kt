@@ -17,6 +17,7 @@ enum class HandOffKind {
     SearchGoogle,
     ComposeEmail,
     SearchMail,
+    SearchMaps,
 }
 
 data class AppMatch(
@@ -37,6 +38,14 @@ object SearchPackages {
         "com.microsoft.office.outlook",
     )
     const val GOOGLE = "com.google.android.googlequicksearchbox"
+    val MAPS = listOf(
+        "com.google.android.apps.maps",
+        "com.waze",
+        "net.osmand",
+        "net.osmand.plus",
+        "app.organicmaps",
+        "com.here.app.maps",
+    )
 }
 
 data class HandOffAvailability(
@@ -45,6 +54,8 @@ data class HandOffAvailability(
     val contactsAllowed: Boolean,
     val googleAllowed: Boolean,
     val mailPackage: String?,
+    /** False when a maps app is under the blockade: `geo:` would hand the query straight to it. */
+    val mapsAllowed: Boolean = true,
 )
 
 fun handOffAvailability(
@@ -59,7 +70,8 @@ fun handOffAvailability(
     val contactsAllowed = contacts != null || !contactsInstalled
     val googleAllowed = SearchPackages.GOOGLE !in blocked
     val mail = SearchPackages.MAIL.firstOrNull { it in installed && it !in blocked }
-    return HandOffAvailability(whatsApp, contacts, contactsAllowed, googleAllowed, mail)
+    val mapsAllowed = SearchPackages.MAPS.none { it in blocked }
+    return HandOffAvailability(whatsApp, contacts, contactsAllowed, googleAllowed, mail, mapsAllowed)
 }
 
 fun isNumberShaped(raw: String): Boolean {
@@ -159,6 +171,7 @@ private fun personHandOffs(
         if (areas.whatsApp && availability.whatsAppPackage != null) add(HandOffKind.SearchWhatsApp)
         if (areas.email && availability.mailPackage != null) add(HandOffKind.SearchMail)
         if (areas.google && availability.googleAllowed) add(HandOffKind.SearchGoogle)
+        if (areas.maps && availability.mapsAllowed) add(HandOffKind.SearchMaps)
     }
 
 fun handOffsAboveApps(query: String): Boolean = isNumberShaped(query) || isEmailShaped(query)
@@ -188,5 +201,12 @@ fun whatsAppDigits(raw: String): String = raw.filter { it.isDigit() }
 fun whatsAppUri(raw: String): String = "https://wa.me/${whatsAppDigits(raw)}"
 
 fun mailtoUri(raw: String): String = "mailto:${displayQuery(raw)}"
+
+/** `geo:` with a query and no coordinates: the maps app searches near wherever the user is. */
+fun mapsGeoUri(raw: String): String = "geo:0,0?q=${encodeSearchQuery(raw)}"
+
+/** For a phone with no `geo:` handler: the Maps URLs API, which any browser opens. */
+fun mapsWebUri(raw: String): String =
+    "https://www.google.com/maps/search/?api=1&query=${encodeSearchQuery(raw)}"
 
 fun displayQuery(raw: String): String = raw.trim().replace(Regex("\\s+"), " ")

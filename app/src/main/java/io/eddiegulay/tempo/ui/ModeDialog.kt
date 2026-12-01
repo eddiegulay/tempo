@@ -52,6 +52,7 @@ fun ModeDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         text = {
             Column {
                 ModeRow(

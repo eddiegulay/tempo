@@ -212,6 +212,7 @@ fun ResumePrompt(
             }
         },
         containerColor = c.bgSolid,
+        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = copy.title,
