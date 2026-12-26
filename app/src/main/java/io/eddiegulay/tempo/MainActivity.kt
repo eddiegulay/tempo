@@ -58,6 +58,9 @@ class MainActivity : ComponentActivity() {
         // Paint the window in the *persisted* in-app theme before Compose's first frame. The XML
         // windowBackground only tracks the system day/night setting, so a user whose chosen theme
         // differs from the system would otherwise see a flash of the wrong colour on every launch.
+        // Both styles, always: a window keeps the surface it opened with, even across recreate(), so one
+        // opened opaque could never show the wallpaper after a switch.
+        window.setFormat(PixelFormat.TRANSLUCENT)
         applyWindowGround(viewModel.theme.value, viewModel.style.value)
         lifecycleScope.launch {
             combine(viewModel.theme, viewModel.style, ::Pair).collect { (theme, style) ->
@@ -111,8 +114,6 @@ class MainActivity : ComponentActivity() {
             else -> WINDOW_PAPER
         }
         window.setBackgroundDrawable(ColorDrawable(fill))
-        // Without an alpha channel the surface is never cleared: no wallpaper, and old frames ghost.
-        window.setFormat(if (style == TempoStyle.MaterialGlass) PixelFormat.TRANSLUCENT else PixelFormat.OPAQUE)
         if (style == TempoStyle.MaterialGlass) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         } else {
