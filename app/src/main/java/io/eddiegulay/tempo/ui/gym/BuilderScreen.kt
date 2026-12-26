@@ -116,6 +116,7 @@ import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
 import io.eddiegulay.tempo.ui.TempoValueWheel
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -1302,7 +1303,7 @@ private fun StationList(
         Modifier
             .fillMaxWidth()
             .clip(TempoShapes.Card)
-            .background(c.card)
+            .cardFill(c)
             .onGloballyPositioned { listTop = it.boundsInWindow().top }
             .animateContentSize(tween(160, easing = LinearOutSlowInEasing)),
     ) {

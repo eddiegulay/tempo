@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +28,7 @@ import io.eddiegulay.tempo.data.AppInfo
 import io.eddiegulay.tempo.data.BlockadeRepository
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
+import io.eddiegulay.tempo.ui.glass.glassPanel
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -82,7 +83,7 @@ fun FilterScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
         ) {
-            items(apps, key = { it.key }) { app ->
+            itemsIndexed(apps, key = { _, app -> app.key }) { index, app ->
                 FilterRow(
                     app = app,
                     unlockAt = blockade[app.packageName],
@@ -90,6 +91,7 @@ fun FilterScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) {
                     onRequestBlock = { viewModel.requestBlock(app) },
                     onUnblock = { viewModel.unblockApp(app.packageName) },
                     onLocked = { viewModel.showLocked(app) },
+                    modifier = Modifier.glassPanel(c, first = index == 0, last = index == apps.lastIndex),
                 )
             }
         }
@@ -104,6 +106,7 @@ private fun FilterRow(
     onRequestBlock: () -> Unit,
     onUnblock: () -> Unit,
     onLocked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = LocalTempoColors.current
     val s = LocalStrings.current
@@ -126,7 +129,7 @@ private fun FilterRow(
     val dim = isBlocked && !unlockable
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             // The same row shape as Search's app list, because it is the same inventory seen through a
             // different lens — the two pages must feel like one under a finger.

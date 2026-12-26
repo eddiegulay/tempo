@@ -52,6 +52,7 @@ import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -513,7 +514,7 @@ private fun PrRoutineCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(c.card, TempoShapes.Card)
+                .cardFill(c, TempoShapes.Card)
                 .pressable(TempoShapes.Card, onClick = onOpen)
                 .clearAndSetSemantics {
                     role = Role.Button
@@ -656,7 +657,7 @@ private fun PrMovementCard(row: PrMovementRow, onOpen: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(c.card, TempoShapes.Card)
+                .cardFill(c, TempoShapes.Card)
                 .pressable(TempoShapes.Card, onClick = onOpen)
                 .clearAndSetSemantics {
                     role = Role.Button

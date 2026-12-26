@@ -12,6 +12,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.Dp
@@ -72,6 +74,10 @@ fun Modifier.glassPanel(
         }
     }
 }
+
+/** A card's fill: a glass panel in Material Glass, the plain [TempoColors.card] tint in [shape] in Washi. */
+fun Modifier.cardFill(colors: TempoColors, shape: Shape = RectangleShape, corner: Dp = 18.dp): Modifier =
+    if (colors.overWallpaper) glassPanel(colors, corner = corner) else background(colors.card, shape)
 
 /** A floating glass bar or menu. Without the shader it is a nearly solid tint, so its text stays clear. */
 fun Modifier.floatingGlass(

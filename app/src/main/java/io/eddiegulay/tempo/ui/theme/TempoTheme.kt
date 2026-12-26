@@ -80,7 +80,7 @@ val SumiColors = TempoColors(
  */
 val GlassPaperColors = PaperColors.copy(
     inkSoft = PaperInk.copy(alpha = 0.80f),
-    inkFaint = PaperInk.copy(alpha = 0.66f),
+    inkFaint = PaperInk.copy(alpha = 0.72f),
     hair = PaperInk.copy(alpha = 0.16f),
     grainOpacity = 0f,
     overWallpaper = true,
@@ -88,7 +88,7 @@ val GlassPaperColors = PaperColors.copy(
 
 val GlassSumiColors = SumiColors.copy(
     inkSoft = SumiInk.copy(alpha = 0.78f),
-    inkFaint = SumiInk.copy(alpha = 0.58f),
+    inkFaint = SumiInk.copy(alpha = 0.67f),
     hair = SumiInk.copy(alpha = 0.20f),
     grainOpacity = 0f,
     overWallpaper = true,
@@ -99,22 +99,30 @@ fun tempoColors(style: TempoStyle, theme: TempoTheme): TempoColors = when (style
     TempoStyle.MaterialGlass -> if (theme == TempoTheme.Sumi) GlassSumiColors else GlassPaperColors
 }
 
-/** Veil over the wallpaper on every page that carries lists or small text. */
+/** The heaviest veil over the wallpaper, readable whatever is behind it. */
 const val PageVeil = 0.80f
 
 private const val HomeVeilMin = 0.30f
+private const val PageVeilMin = 0.55f
+
+/** Home carries one line of small text, so its veil can be the thinnest. */
+fun homeVeil(colors: TempoColors, wallpaper: List<Color>): Float =
+    readableVeil(colors, wallpaper, colors.inkSoft, HomeVeilMin)
+
+fun listVeil(colors: TempoColors, wallpaper: List<Color>): Float =
+    readableVeil(colors, wallpaper, colors.inkFaint, PageVeilMin)
 
 /**
- * The thinnest veil that keeps Home's small text at 4.5:1 over every one of [wallpaper]'s
+ * The thinnest veil, from [min] up, that keeps [ink] at 4.5:1 over every one of [wallpaper]'s
  * colours, since text can land on any of them. An unknown wallpaper gets the full [PageVeil].
  */
-fun homeVeil(colors: TempoColors, wallpaper: List<Color>): Float {
+private fun readableVeil(colors: TempoColors, wallpaper: List<Color>, ink: Color, min: Float): Float {
     if (wallpaper.isEmpty()) return PageVeil
-    var veil = HomeVeilMin
+    var veil = min
     while (veil < PageVeil) {
         val readable = wallpaper.all { behind ->
             val ground = colors.bgSolid.copy(alpha = veil).compositeOver(behind)
-            contrastRatio(colors.inkSoft.compositeOver(ground), ground) >= 4.5f
+            contrastRatio(ink.compositeOver(ground), ground) >= 4.5f
         }
         if (readable) return veil
         veil += 0.02f

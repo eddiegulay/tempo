@@ -72,6 +72,7 @@ import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.HeaderAction
 import io.eddiegulay.tempo.ui.faultCopy
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.rememberMinuteTime
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
@@ -871,7 +872,7 @@ private fun TileRow(tiles: List<RecordTile>) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(TempoShapes.Card)
-            .background(c.card)
+            .cardFill(c)
             .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

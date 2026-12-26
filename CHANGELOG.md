@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format is based on
   floating glass search bar. Search results get panels too. Washi's list is unchanged.
 - **One ⋮ in the Search header.** It holds Appearance (style, and light or dark), Language and Hidden
   apps, in place of four icons. In Material Glass every menu is glass too.
+- **Glass cards everywhere.** In Material Glass, notifications, calendar and training cards, hidden apps
+  and search areas are glass panels, and the veil behind lists thins to show more of your wallpaper
+  wherever small text stays readable.
 
 ## [0.9.0] - 2026-12-26
 

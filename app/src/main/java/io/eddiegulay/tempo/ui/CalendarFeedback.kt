@@ -35,6 +35,7 @@ import io.eddiegulay.tempo.data.TempoFault
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.i18n.StringsJa
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -182,7 +183,7 @@ fun FaultStrip(
         modifier = modifier
             .fillMaxWidth()
             .clip(TempoShapes.Row)
-            .background(c.card)
+            .cardFill(c, corner = 14.dp)
             .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
             .semantics { contentDescription = copy.message },
         horizontalArrangement = Arrangement.SpaceBetween,

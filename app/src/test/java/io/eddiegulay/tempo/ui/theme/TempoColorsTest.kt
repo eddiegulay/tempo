@@ -45,6 +45,21 @@ class TempoColorsTest {
             assertContrast(colors.inkSoft, flatten(colors.bgSolid.copy(alpha = veil), hostile), 4.4)
         }
     }
+
+    @Test
+    fun `list veil keeps the faintest ink readable and never leaves its range`() {
+        for (colors in listOf(GlassPaperColors, GlassSumiColors)) {
+            for (step in 0..10) {
+                val wallpaper = Color(step / 10f, step / 10f, step / 10f)
+                val veil = listVeil(colors, listOf(wallpaper))
+                assertTrue("$veil", veil in 0.55f..PageVeil)
+                val ground = flatten(colors.bgSolid.copy(alpha = veil), wallpaper)
+                assertContrast(colors.inkFaint, ground, if (veil < PageVeil) 4.4 else 3.0)
+            }
+        }
+        assertTrue(listVeil(GlassSumiColors, listOf(Color.Black)) < 0.60f)
+        assertTrue(listVeil(GlassPaperColors, listOf(Color.White)) < 0.60f)
+    }
 }
 
 private fun assertContrast(ink: Color, ground: Color, floor: Double) {

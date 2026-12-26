@@ -56,6 +56,7 @@ import io.eddiegulay.tempo.gym.matchExercise
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -485,7 +486,7 @@ private fun ExerciseCard(copy: ExerciseCardCopy, onOpen: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .background(c.card, TempoShapes.Card)
+            .cardFill(c, TempoShapes.Card)
             .pressable(TempoShapes.Card, onClick = onOpen)
             .clearAndSetSemantics {
                 contentDescription = copy.description

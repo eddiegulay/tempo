@@ -51,6 +51,7 @@ import io.eddiegulay.tempo.calendar.displayTitle
 import io.eddiegulay.tempo.calendar.rememberCalendarPermissionState
 import io.eddiegulay.tempo.calendar.toEpochMillis
 import io.eddiegulay.tempo.i18n.LocalStrings
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -232,7 +233,7 @@ private fun HighlightCard(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .background(c.card, TempoShapes.Card),
+            .cardFill(c, TempoShapes.Card),
     ) {
         Column(
             Modifier
@@ -421,7 +422,7 @@ private fun EventCard(event: CalendarEvent, nowMillis: Long, onClick: () -> Unit
             // Whole card, one shape: the fill and the press wash take the same corner, so a pressed
             // card darkens exactly within its own outline. The role stays in the semantics block
             // because `clearAndSetSemantics` discards anything the click modifier declared.
-            .background(c.card, TempoShapes.Card)
+            .cardFill(c, TempoShapes.Card)
             .pressable(TempoShapes.Card, onClick = onClick)
             .clearAndSetSemantics {
                 contentDescription = description

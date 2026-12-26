@@ -65,6 +65,7 @@ import io.eddiegulay.tempo.gym.restOptions
 import io.eddiegulay.tempo.i18n.Lang
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.ui.TempoValueWheel
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -336,7 +337,7 @@ private fun SettingsCard(
             Modifier
                 .fillMaxWidth()
                 .clip(TempoShapes.Card)
-                .background(c.card)
+                .cardFill(c)
                 .animateContentSize(tween(220, easing = LinearOutSlowInEasing)),
         ) {
             content()
@@ -603,7 +604,7 @@ private fun SafetyRow(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 22.dp)
-            .background(c.card, TempoShapes.Card)
+            .cardFill(c, TempoShapes.Card)
             .sizeIn(minHeight = 64.dp)
             .pressable(TempoShapes.Card, onClick = onClick)
             .clearAndSetSemantics { role = Role.Button; contentDescription = s.gymSettings.safetyTitle }

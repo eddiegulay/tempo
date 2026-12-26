@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +36,7 @@ import io.eddiegulay.tempo.contacts.rememberContactsPermissionState
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.SearchAreasStrings
 import io.eddiegulay.tempo.search.SearchArea
+import io.eddiegulay.tempo.ui.glass.glassPanel
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -102,7 +103,7 @@ fun SearchAreasScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifie
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 96.dp),
         ) {
-            items(SearchArea.entries, key = { it.name }) { area ->
+            itemsIndexed(SearchArea.entries, key = { _, area -> area.name }) { index, area ->
                 val on = areas.isOn(area)
                 val subtitle = when {
                     area == SearchArea.Calendar && on && !calendarGranted ->
@@ -117,6 +118,12 @@ fun SearchAreasScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifie
                     wordOn = s.searchAreas.toggleOn,
                     wordOff = s.searchAreas.toggleOff,
                     subtitle = subtitle,
+                    modifier = Modifier.glassPanel(
+                        c,
+                        first = index == 0,
+                        last = index == SearchArea.entries.lastIndex,
+                        ruleInset = 18.dp,
+                    ),
                     onToggle = {
                         val next = !on
                         viewModel.setSearchArea(area, next)
@@ -152,6 +159,7 @@ private fun AreaRow(
     wordOff: String,
     subtitle: String?,
     onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = LocalTempoColors.current
     val word = if (on) wordOn else wordOff
@@ -163,7 +171,7 @@ private fun AreaRow(
     val announced = if (subtitle != null) "$label, $word, $subtitle" else "$label, $word"
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .sizeIn(minHeight = 56.dp)
             .pressable(TempoShapes.Row, onClick = onToggle)

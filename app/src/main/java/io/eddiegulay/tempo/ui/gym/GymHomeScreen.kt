@@ -65,6 +65,7 @@ import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.rememberMinuteTime
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
@@ -437,7 +438,7 @@ private fun ResumeBannerCard(
             // not it can be resumed, and a corner that existed only on the tappable branch would be a
             // second thing for the two states to disagree about.
             .clip(shape)
-            .background(c.card)
+            .cardFill(c)
             .border(0.5.dp, c.accent.copy(alpha = 0.35f), shape)
             .then(if (onResume == null) Modifier else Modifier.pressable(shape, onClick = onResume))
             .clearAndSetSemantics {
@@ -573,7 +574,7 @@ private fun RoutineCardRow(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .background(c.card, TempoShapes.Card)
+            .cardFill(c, TempoShapes.Card)
             .sizeIn(minHeight = 72.dp)
             .combinedPressable(
                 shape = TempoShapes.Card,
@@ -666,7 +667,7 @@ private fun UserRoutinesEmpty(onCreate: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .background(c.card, TempoShapes.Card)
+            .cardFill(c, TempoShapes.Card)
             .sizeIn(minHeight = 56.dp)
             .pressable(TempoShapes.Card, role = Role.Button, onClick = onCreate)
             .semantics {

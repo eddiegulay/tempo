@@ -69,6 +69,7 @@ import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
 import io.eddiegulay.tempo.ui.glass.MenuEntry
 import io.eddiegulay.tempo.ui.glass.TempoMenu
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -920,7 +921,7 @@ private fun SessionCard(
             Modifier
                 .fillMaxWidth()
                 .padding(vertical = 5.dp)
-                .background(c.card, TempoShapes.Card)
+                .cardFill(c, TempoShapes.Card)
                 .combinedPressable(
                     shape = TempoShapes.Card,
                     onLongClickLabel = s.gymRecords.menuA11y,

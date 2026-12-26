@@ -76,6 +76,8 @@ import io.eddiegulay.tempo.gym.stepFor
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.cardFill
+import io.eddiegulay.tempo.ui.glass.glassPanel
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -841,13 +843,15 @@ private fun DetailBody(
         }
 
         SectionHeading(s.gymLibrary.sectionStructure)
-        snapshot.stations.forEachIndexed { index, station ->
-            if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
-            StationRow(
-                position = index + 1,
-                station = station,
-                onClick = station.exercise?.let { { gym.go(GymRoute.ExerciseDetail(it.id)) } },
-            )
+        Column(if (c.overWallpaper) Modifier.glassPanel(c).padding(horizontal = 16.dp) else Modifier) {
+            snapshot.stations.forEachIndexed { index, station ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
+                StationRow(
+                    position = index + 1,
+                    station = station,
+                    onClick = station.exercise?.let { { gym.go(GymRoute.ExerciseDetail(it.id)) } },
+                )
+            }
         }
 
         engineRows(snapshot, s).forEach { row -> ReadOnlyRow(label = row.label, value = row.value) }
@@ -988,7 +992,7 @@ private fun StartButton(name: String, starting: Boolean, block: StartBlock, onSt
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .background(c.card, TempoShapes.Card)
+            .cardFill(c, TempoShapes.Card)
             .pressable(TempoShapes.Card, enabled = enabled, onClick = onStart)
             .semantics {
                 role = Role.Button

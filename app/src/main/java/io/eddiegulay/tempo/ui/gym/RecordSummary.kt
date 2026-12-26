@@ -79,6 +79,7 @@ import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.Enso
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.ensoSweep
+import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -938,7 +939,7 @@ private fun RatingBlock(
                         // rather than the 16.dp literal that used to be written twice in five lines
                         // (fill and border), which is the drift `TempoShapes` exists to stop.
                         .clip(TempoShapes.Card)
-                        .background(c.card)
+                        .cardFill(c)
                         .then(
                             if (selected) {
                                 Modifier.border(1.dp, c.accent, TempoShapes.Card)

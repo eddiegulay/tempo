@@ -1,6 +1,5 @@
 package io.eddiegulay.tempo.ui
 
-import android.os.Build
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -77,7 +76,8 @@ import io.eddiegulay.tempo.notification.TempoNotification
 import io.eddiegulay.tempo.notification.TempoNotificationAction
 import io.eddiegulay.tempo.notification.TempoNotificationListener
 import io.eddiegulay.tempo.ui.glass.GlassPane
-import io.eddiegulay.tempo.ui.glass.glass
+import io.eddiegulay.tempo.ui.glass.cardFill
+import io.eddiegulay.tempo.ui.glass.floatingGlass
 import io.eddiegulay.tempo.ui.glass.glassSource
 import io.eddiegulay.tempo.ui.glass.rememberGlassPane
 import io.eddiegulay.tempo.ui.glass.textGlassLook
@@ -306,7 +306,7 @@ private fun NotifRow(
                 .fillMaxWidth()
                 .padding(vertical = 5.dp)
                 .clip(TempoShapes.Card)
-                .background(c.card),
+                .cardFill(c),
         ) {
             Box(
                 modifier = Modifier
@@ -583,8 +583,8 @@ private fun ClearAllButton(onClick: () -> Unit) {
 @Composable
 private fun UndoStrip(count: Int, onUndo: () -> Unit, glass: GlassPane?, modifier: Modifier = Modifier) {
     val c = LocalTempoColors.current
-    val body = if (glass != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Modifier.glass(glass, textGlassLook(c, corner = 18.dp))
+    val body = if (c.overWallpaper) {
+        Modifier.floatingGlass(glass, c, textGlassLook(c, corner = 18.dp))
     } else {
         Modifier.clip(TempoShapes.Card).background(c.card)
     }

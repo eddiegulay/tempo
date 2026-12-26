@@ -53,6 +53,7 @@ import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.LocalTempoType
 import io.eddiegulay.tempo.ui.theme.PageVeil
 import io.eddiegulay.tempo.ui.theme.homeVeil
+import io.eddiegulay.tempo.ui.theme.listVeil
 import io.eddiegulay.tempo.ui.theme.tempoColors
 
 /**
@@ -188,9 +189,13 @@ fun TempoApp(
     ) {
         val ground = if (colors.overWallpaper) {
             val wallpaper = rememberWallpaperColors()
-            val onHome = layer == Layer.Launcher && screen == Screen.Home
             val veil = animateFloatAsState(
-                targetValue = if (onHome) homeVeil(colors, wallpaper) else PageVeil,
+                targetValue = when (layer) {
+                    Layer.Launcher ->
+                        if (screen == Screen.Home) homeVeil(colors, wallpaper) else listVeil(colors, wallpaper)
+                    Layer.Gym -> listVeil(colors, wallpaper)
+                    Layer.Focus, Layer.Onboarding -> PageVeil
+                },
                 animationSpec = tween(300, easing = LinearOutSlowInEasing),
                 label = "veil",
             )
