@@ -1,10 +1,18 @@
 package io.eddiegulay.tempo.ui
 
+import android.animation.ValueAnimator
+import android.os.Build
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -16,10 +24,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -28,8 +44,15 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.eddiegulay.tempo.i18n.LocalStrings
+import io.eddiegulay.tempo.ui.glass.GlassLook
+import io.eddiegulay.tempo.ui.glass.GlassPane
+import io.eddiegulay.tempo.ui.glass.glass
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.TempoShapes
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * The bottom dock: an iOS-style floating pill holding Home / Search / Notifications / 鍛錬, the
@@ -59,10 +82,34 @@ fun Dock(
     onRequestDefault: () -> Unit,
     modifier: Modifier = Modifier,
     frosted: Boolean = false,
+    glass: GlassPane? = null,
 ) {
     val c = LocalTempoColors.current
     val s = LocalStrings.current
     val pillShape = RoundedCornerShape(percent = 50)
+    val press = remember { Animatable(0f) }
+    val body = if (glass != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val look = GlassLook(
+            tint = c.bgSolid.copy(alpha = 0.55f),
+            edge = c.accent.copy(alpha = 0.35f),
+            corner = 32.dp,
+            pressScale = PressScale,
+            pressedCorner = 20.dp,
+        )
+        Modifier
+            .glassPress(press)
+            .glass(glass, look) { press.value }
+            .graphicsLayer {
+                val scale = 1f + (PressScale - 1f) * press.value.coerceAtLeast(0f)
+                scaleX = scale
+                scaleY = scale
+            }
+    } else {
+        Modifier
+            .clip(pillShape)
+            .then(if (frosted) Modifier.wetPaper(c) else Modifier.background(c.card))
+            .border(0.5.dp, c.accent.copy(alpha = if (frosted) 0.35f else 0.25f), pillShape)
+    }
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -74,9 +121,7 @@ fun Dock(
         Row(
             modifier = Modifier
                 .padding(bottom = 12.dp)
-                .clip(pillShape)
-                .then(if (frosted) Modifier.wetPaper(c) else Modifier.background(c.card))
-                .border(0.5.dp, c.accent.copy(alpha = if (frosted) 0.35f else 0.25f), pillShape)
+                .then(body)
                 .pointerInput(isDefaultLauncher) {
                     detectTapGestures(
                         onLongPress = { if (!isDefaultLauncher) onRequestDefault() },
@@ -105,6 +150,45 @@ fun Dock(
             )
             DockButton(TempoIcons.Bell, active = current == Screen.Notifications, contentDescription = s.app.dockNotifications, onClick = onNotifications)
             DockButton(TempoIcons.Dumbbell, active = current == Screen.Gym, contentDescription = s.app.dockGym, onClick = onGym)
+        }
+    }
+}
+
+private const val PressScale = 1.06f
+
+/** How far a press gets before a release may spring it back, so a quick tap still shows. */
+private const val PressReleaseThreshold = 0.75f
+
+/**
+ * The whole capsule gives under a finger, as one piece of glass. Watches the touch without consuming
+ * it, so the tabs keep their taps. Does nothing when the user has system animations off.
+ */
+private fun Modifier.glassPress(press: Animatable<Float, AnimationVector1D>): Modifier = composed {
+    var down by remember { mutableStateOf(false) }
+    LaunchedEffect(press) {
+        snapshotFlow { down }.drop(1).collectLatest { pressed ->
+            if (!ValueAnimator.areAnimatorsEnabled()) return@collectLatest
+            if (pressed) {
+                this@LaunchedEffect.launch {
+                    press.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
+                }
+            } else {
+                snapshotFlow { press.value }.first { it > PressReleaseThreshold }
+                press.animateTo(0f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow))
+            }
+        }
+    }
+    pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            down = true
+            try {
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                } while (event.changes.any { it.pressed })
+            } finally {
+                down = false
+            }
         }
     }
 }

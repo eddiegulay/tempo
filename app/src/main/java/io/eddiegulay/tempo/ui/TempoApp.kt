@@ -39,6 +39,8 @@ import io.eddiegulay.tempo.LauncherViewModel
 import io.eddiegulay.tempo.data.TempoTheme
 import io.eddiegulay.tempo.gym.GymViewModel
 import io.eddiegulay.tempo.gym.GymViewModelFactory
+import io.eddiegulay.tempo.ui.glass.glassSource
+import io.eddiegulay.tempo.ui.glass.rememberGlassPane
 import io.eddiegulay.tempo.ui.gym.GymShell
 import io.eddiegulay.tempo.i18n.Lang
 import io.eddiegulay.tempo.i18n.LocalStrings
@@ -223,6 +225,7 @@ fun TempoApp(
                 )
 
                 Layer.Launcher -> Box(Modifier.fillMaxSize().systemBarsPadding()) {
+                    val dockGlass = rememberGlassPane()
                     // Content fills the layer; the floating dock overlays it, so reserve room at the
                     // bottom for the pill plus its indicator. Screens cross-fade with a gentle
                     // scale-settle so a page eases in rather than snapping into place.
@@ -234,7 +237,7 @@ fun TempoApp(
                             val exit = fadeOut(tween(80, easing = FastOutLinearInEasing))
                             enter togetherWith exit
                         },
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().glassSource(dockGlass),
                         label = "screen",
                     ) { target ->
                         Box(Modifier.fillMaxSize()) {
@@ -291,6 +294,7 @@ fun TempoApp(
                             // Over a sub-screen the dock becomes frosted "wet paper"; over Home it stays
                             // a faint pill on the washi. A real wallpaper always needs the body.
                             frosted = screen != Screen.Home || colors.overWallpaper,
+                            glass = dockGlass,
                         )
                     }
                     // Above the dock on purpose: a share lift that lives inside NotificationsScreen

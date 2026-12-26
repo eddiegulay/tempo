@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format is based on
   header. Your system wallpaper shows behind Tempo, under a veil that is thin on Home and heavier
   behind lists. It has a light and a dark side, and washi stays the default. The workout player keeps
   its solid ground.
+  On Android 13 and up the dock is real glass: lists bend and blur beneath it, and it gives under a
+  finger. The glass is adapted from Rahkeen/MaterialGlass (MIT).
 
 ## [0.8.0] - 2026-12-01
 
