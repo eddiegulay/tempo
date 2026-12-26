@@ -79,6 +79,7 @@ import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.Enso
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.ensoSweep
+import io.eddiegulay.tempo.ui.glass.GlassSection
 import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
@@ -564,7 +565,9 @@ fun RecordSummary(
             }
 
             SectionLabel(s.gymRecords.breakdownHeading)
-            rows.forEach { row -> BreakdownRowLine(row) }
+            if (rows.isNotEmpty()) {
+                GlassSection { rows.forEach { row -> BreakdownRowLine(row) } }
+            }
 
             Spacer(Modifier.height(24.dp))
             RepeatAction(archived = data.routineArchived, onRepeat = onRepeat)
@@ -748,30 +751,32 @@ private fun HeroTime(text: String) {
 private fun RecordTiles(tiles: List<RecordTile>) {
     val c = LocalTempoColors.current
     val s = LocalStrings.current
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = recordTilesSemantics(tiles, s) },
-    ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            tiles.forEach { tile ->
-                Text(
-                    text = tile.value,
-                    modifier = Modifier.weight(1f),
-                    style = TextStyle(fontFamily = Gothic, fontSize = 20.sp, color = c.ink),
-                )
+    GlassSection(inset = 14.dp) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics { contentDescription = recordTilesSemantics(tiles, s) },
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                tiles.forEach { tile ->
+                    Text(
+                        text = tile.value,
+                        modifier = Modifier.weight(1f),
+                        style = TextStyle(fontFamily = Gothic, fontSize = 20.sp, color = c.ink),
+                    )
+                }
             }
-        }
-        Spacer(Modifier.height(8.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            tiles.forEach { tile ->
-                Text(
-                    text = tile.label,
-                    modifier = Modifier.weight(1f),
-                    style = TextStyle(fontFamily = Gothic, fontSize = 11.sp, color = c.inkFaint),
-                )
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                tiles.forEach { tile ->
+                    Text(
+                        text = tile.label,
+                        modifier = Modifier.weight(1f),
+                        style = TextStyle(fontFamily = Gothic, fontSize = 11.sp, color = c.inkFaint),
+                    )
+                }
             }
         }
     }

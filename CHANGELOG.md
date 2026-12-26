@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-26
+
 ### Changed
 - **Material Glass reaches the app list.** Apps sit on glass panels, one per letter, and scroll under a
   floating glass search bar. Search results get panels too. Washi's list is unchanged.
@@ -18,6 +20,8 @@ All notable changes to this project are documented here. The format is based on
   and a routine's Start button is tinted red.
 - **Frosted dialogs.** In Material Glass, dialogs blur the page behind them on Android 12 and up. Where
   Android has window blur off, they stay solid.
+- **No bare lists left.** Records, trends, exercise pages, the routine builder and the event form sit on
+  panels too in Material Glass.
 
 ### Fixed
 - **Home's small time line no longer runs into the 静 seal.**

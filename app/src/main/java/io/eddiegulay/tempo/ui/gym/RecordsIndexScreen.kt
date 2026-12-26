@@ -72,6 +72,7 @@ import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.HeaderAction
 import io.eddiegulay.tempo.ui.faultCopy
+import io.eddiegulay.tempo.ui.glass.GlassSection
 import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.rememberMinuteTime
 import io.eddiegulay.tempo.ui.theme.Gothic
@@ -510,35 +511,38 @@ private fun RecordsBodyContent(
             .padding(horizontal = 22.dp)
             .padding(bottom = gymTabPageBottom()),
     ) {
-        MonthPager(
-            month = month,
-            currentMonth = currentMonth,
-            canBack = canPageBack(month, earliest),
-            canForward = canPageForward(month, currentMonth),
-            onMonth = onMonth,
-        )
-
-        when (val load = monthLoad) {
-            // Not a skeleton grid, and not an empty one: a grid of blank cells is a picture of a month
-            // with no sessions, which is the confusion §4 names outright. The pager stays usable.
-            Loadable.Loading -> Box(
-                Modifier.fillMaxWidth().height(GRID_CELL * 6),
-                contentAlignment = Alignment.Center,
-            ) { RecordsWord(s.gymRecords.loading) }
-
-            // Unreachable — a failed month is a page-level fault (see `recordsBodyState`) — and left
-            // exhaustive rather than as an `else`, so a fifth `Loadable` case would stop the build here
-            // instead of silently drawing the grid over a read that failed.
-            is Loadable.Failed -> Unit
-
-            is Loadable.Ready -> InkGrid(
+        GlassSection(inset = 12.dp) {
+            MonthPager(
                 month = month,
-                today = today,
-                days = load.value,
-                scale = scale,
-                onTap = onGrid,
+                currentMonth = currentMonth,
+                canBack = canPageBack(month, earliest),
+                canForward = canPageForward(month, currentMonth),
+                onMonth = onMonth,
             )
+
+            when (val load = monthLoad) {
+                // Not a skeleton grid, and not an empty one: a grid of blank cells is a picture of a month
+                // with no sessions, which is the confusion §4 names outright. The pager stays usable.
+                Loadable.Loading -> Box(
+                    Modifier.fillMaxWidth().height(GRID_CELL * 6),
+                    contentAlignment = Alignment.Center,
+                ) { RecordsWord(s.gymRecords.loading) }
+
+                // Unreachable — a failed month is a page-level fault (see `recordsBodyState`) — and left
+                // exhaustive rather than as an `else`, so a fifth `Loadable` case would stop the build here
+                // instead of silently drawing the grid over a read that failed.
+                is Loadable.Failed -> Unit
+
+                is Loadable.Ready -> InkGrid(
+                    month = month,
+                    today = today,
+                    days = load.value,
+                    scale = scale,
+                    onTap = onGrid,
+                )
+            }
         }
+
 
         streak?.let {
             Spacer(Modifier.height(14.dp))
@@ -588,7 +592,7 @@ private fun RecordsBodyContent(
                     action = s.gymRecords.actionDetail,
                     onAction = onCharts,
                 )
-                Sparkline(weeks = weekly.value, onTap = onCharts)
+                GlassSection(inset = 12.dp) { Sparkline(weeks = weekly.value, onTap = onCharts) }
             }
         }
 
@@ -598,12 +602,16 @@ private fun RecordsBodyContent(
             action = s.gymRecords.actionSeeAll,
             onAction = onHistory,
         )
-        recent.forEach { session ->
-            RecentRow(summary = session, onClick = { onSession(session) })
+        if (recent.isNotEmpty()) {
+            GlassSection {
+                recent.forEach { session ->
+                    RecentRow(summary = session, onClick = { onSession(session) })
+                }
+            }
         }
 
         Spacer(Modifier.height(10.dp))
-        BestsRow(onClick = onBests)
+        GlassSection { BestsRow(onClick = onBests) }
     }
 }
 
@@ -1002,37 +1010,7 @@ private fun RecentRow(summary: SessionSummary, onClick: () -> Unit) {
     val s = LocalStrings.current
     val copy = remember(summary, s) { recentRowCopy(summary, s) }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .sizeIn(minHeight = 48.dp)
-            .pressable(TempoShapes.Row, onClick = onClick)
-            .clearAndSetSemantics { role = Role.Button; contentDescription = copy.semantics }
-            .padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = copy.date,
-            style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkFaint),
-        )
-        Text(
-            text = copy.name,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = true),
-            style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
-        )
-        Text(
-            text = copy.duration,
-            style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
-        )
-        copy.rating?.let {
-            Text(
-                text = it,
-                style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
-            )
-        }
+    val status: @Composable () -> Unit = {
         copy.partial?.let {
             Text(
                 text = it,
@@ -1040,6 +1018,46 @@ private fun RecentRow(summary: SessionSummary, onClick: () -> Unit) {
                 style = TextStyle(fontFamily = Mincho, fontSize = 11.sp, letterSpacing = track(3), color = c.inkFaint),
             )
         }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .sizeIn(minHeight = 48.dp)
+            .pressable(TempoShapes.Row, onClick = onClick)
+            .clearAndSetSemantics { role = Role.Button; contentDescription = copy.semantics }
+            .padding(vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = copy.date,
+                style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkFaint),
+            )
+            Text(
+                text = copy.name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = true),
+                style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
+            )
+            Text(
+                text = copy.duration,
+                style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
+            )
+            copy.rating?.let {
+                Text(
+                    text = it,
+                    style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
+                )
+            }
+            if (!c.overWallpaper) status()
+        }
+        // A panel's inset leaves too little width for everything on one line.
+        if (c.overWallpaper) status()
     }
 }
 

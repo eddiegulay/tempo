@@ -115,6 +115,7 @@ import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
 import io.eddiegulay.tempo.ui.TempoValueWheel
+import io.eddiegulay.tempo.ui.glass.GlassSection
 import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
@@ -1004,21 +1005,23 @@ private fun BuilderBody(
         // below the fold and the user reaches the button having never seen it.
         historyLine?.let { NoticeLine(it) }
 
-        NameField(value = draft.name, autoFocus = autoFocusName) { typed ->
-            holder.edit { it.copy(name = typed) }
-        }
-        if (collides) {
-            // Warns, never blocks: two routines called 朝の五分 are the user's business (§3 edge 4).
-            NoticeLine(s.gymBuilder.duplicateName)
-        }
+        GlassSection {
+            NameField(value = draft.name, autoFocus = autoFocusName) { typed ->
+                holder.edit { it.copy(name = typed) }
+            }
+            if (collides) {
+                // Warns, never blocks: two routines called 朝の五分 are the user's business (§3 edge 4).
+                NoticeLine(s.gymBuilder.duplicateName)
+            }
 
-        EnginePickerRow(
-            engine = draft.engine,
-            choices = engineChoicesFor(draft),
-            expanded = expanded == BuilderRow.Engine,
-            onToggle = { toggle(BuilderRow.Engine) },
-            onSelect = { engine -> holder.selectEngine(engine, s) },
-        )
+            EnginePickerRow(
+                engine = draft.engine,
+                choices = engineChoicesFor(draft),
+                expanded = expanded == BuilderRow.Engine,
+                onToggle = { toggle(BuilderRow.Engine) },
+                onSelect = { engine -> holder.selectEngine(engine, s) },
+            )
+        }
         state.notices.forEach { NoticeLine(it) }
 
         FieldLabel(s.gymBuilder.fieldStations)
@@ -1038,58 +1041,60 @@ private fun BuilderBody(
 
         // **Dispatched on `row.kind`, never on `row.label`** — [builderRowControl] carries the whole
         // argument, and the labels themselves are only ever drawn.
-        rows.forEach { row ->
-            when (builderRowControl(row.kind, draft.engine)) {
-                BuilderRow.StationRest -> WheelRow(
-                    label = row.label,
-                    value = row.value,
-                    options = restOptions(RestSlot.BETWEEN_STATIONS, s),
-                    selected = draft.restBetweenStations,
-                    labelFor = { restWheelValueLabel(it, s) },
-                    expanded = expanded == BuilderRow.StationRest,
-                    onToggle = { toggle(BuilderRow.StationRest) },
-                    onSelect = { seconds -> holder.edit { it.copy(restBetweenStations = seconds) } },
-                )
+        GlassSection(gap = 8.dp) {
+            rows.forEach { row ->
+                when (builderRowControl(row.kind, draft.engine)) {
+                    BuilderRow.StationRest -> WheelRow(
+                        label = row.label,
+                        value = row.value,
+                        options = restOptions(RestSlot.BETWEEN_STATIONS, s),
+                        selected = draft.restBetweenStations,
+                        labelFor = { restWheelValueLabel(it, s) },
+                        expanded = expanded == BuilderRow.StationRest,
+                        onToggle = { toggle(BuilderRow.StationRest) },
+                        onSelect = { seconds -> holder.edit { it.copy(restBetweenStations = seconds) } },
+                    )
 
-                // The round rest steps by 15 and タバタ rests 10, so this wheel in particular is opened
-                // on a value it does not contain — [mergedWheelOptions] is what keeps it (`§Q21`).
-                BuilderRow.RoundRest -> WheelRow(
-                    label = row.label,
-                    value = row.value,
-                    options = restOptions(RestSlot.BETWEEN_ROUNDS, s),
-                    selected = draft.restBetweenRounds,
-                    labelFor = { restWheelValueLabel(it, s) },
-                    expanded = expanded == BuilderRow.RoundRest,
-                    onToggle = { toggle(BuilderRow.RoundRest) },
-                    onSelect = { seconds -> holder.edit { it.copy(restBetweenRounds = seconds) } },
-                )
+                    // The round rest steps by 15 and タバタ rests 10, so this wheel in particular is opened
+                    // on a value it does not contain — [mergedWheelOptions] is what keeps it (`§Q21`).
+                    BuilderRow.RoundRest -> WheelRow(
+                        label = row.label,
+                        value = row.value,
+                        options = restOptions(RestSlot.BETWEEN_ROUNDS, s),
+                        selected = draft.restBetweenRounds,
+                        labelFor = { restWheelValueLabel(it, s) },
+                        expanded = expanded == BuilderRow.RoundRest,
+                        onToggle = { toggle(BuilderRow.RoundRest) },
+                        onSelect = { seconds -> holder.edit { it.copy(restBetweenRounds = seconds) } },
+                    )
 
-                BuilderRow.Rounds -> WheelRow(
-                    label = row.label,
-                    value = row.value,
-                    options = roundOptions(s),
-                    selected = draft.rounds ?: 1,
-                    labelFor = { roundWheelValueLabel(it, s) },
-                    expanded = expanded == BuilderRow.Rounds,
-                    onToggle = { toggle(BuilderRow.Rounds) },
-                    onSelect = { rounds -> holder.edit { it.copy(rounds = rounds) } },
-                )
+                    BuilderRow.Rounds -> WheelRow(
+                        label = row.label,
+                        value = row.value,
+                        options = roundOptions(s),
+                        selected = draft.rounds ?: 1,
+                        labelFor = { roundWheelValueLabel(it, s) },
+                        expanded = expanded == BuilderRow.Rounds,
+                        onToggle = { toggle(BuilderRow.Rounds) },
+                        onSelect = { rounds -> holder.edit { it.copy(rounds = rounds) } },
+                    )
 
-                BuilderRow.TimeCap -> WheelRow(
-                    label = row.label,
-                    value = row.value,
-                    options = timeCapOptions(s),
-                    selected = draft.timeCapSeconds ?: DEFAULT_TIME_CAP_SECONDS,
-                    labelFor = { timeCapWheelValueLabel(it, s) },
-                    expanded = expanded == BuilderRow.TimeCap,
-                    onToggle = { toggle(BuilderRow.TimeCap) },
-                    onSelect = { seconds -> holder.edit { it.copy(timeCapSeconds = seconds) } },
-                )
+                    BuilderRow.TimeCap -> WheelRow(
+                        label = row.label,
+                        value = row.value,
+                        options = timeCapOptions(s),
+                        selected = draft.timeCapSeconds ?: DEFAULT_TIME_CAP_SECONDS,
+                        labelFor = { timeCapWheelValueLabel(it, s) },
+                        expanded = expanded == BuilderRow.TimeCap,
+                        onToggle = { toggle(BuilderRow.TimeCap) },
+                        onSelect = { seconds -> holder.edit { it.copy(timeCapSeconds = seconds) } },
+                    )
 
-                // AMRAP's 巡数 / 時間内で. Not greyed and not hidden: both are true
-                // statements about the routine, and hiding them would leave the estimate below claiming
-                // a duration with nothing on the page to account for it.
-                BuilderRow.Engine, null -> ReadOnlyRow(row.label, row.value)
+                    // AMRAP's 巡数 / 時間内で. Not greyed and not hidden: both are true
+                    // statements about the routine, and hiding them would leave the estimate below claiming
+                    // a duration with nothing on the page to account for it.
+                    BuilderRow.Engine, null -> ReadOnlyRow(row.label, row.value)
+                }
             }
         }
 

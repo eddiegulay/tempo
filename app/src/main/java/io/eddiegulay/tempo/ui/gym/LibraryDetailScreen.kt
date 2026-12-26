@@ -76,9 +76,9 @@ import io.eddiegulay.tempo.gym.stepFor
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.GlassSection
 import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.glass.cardFill
-import io.eddiegulay.tempo.ui.glass.glassPanel
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -844,7 +844,7 @@ private fun DetailBody(
         }
 
         SectionHeading(s.gymLibrary.sectionStructure)
-        Column(if (c.overWallpaper) Modifier.glassPanel(c).padding(horizontal = 16.dp) else Modifier) {
+        GlassSection(inset = 0.dp) {
             snapshot.stations.forEachIndexed { index, station ->
                 if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
                 StationRow(
@@ -855,7 +855,12 @@ private fun DetailBody(
             }
         }
 
-        engineRows(snapshot, s).forEach { row -> ReadOnlyRow(label = row.label, value = row.value) }
+        val engineRows = engineRows(snapshot, s)
+        if (engineRows.isNotEmpty()) {
+            GlassSection(gap = 10.dp) {
+                engineRows.forEach { row -> ReadOnlyRow(label = row.label, value = row.value) }
+            }
+        }
 
         // §3 edge case 5: a ladder renders the rung you are on, never all eighteen. The step comes from
         // `progression_state`; an unread one never claims 第一段, because "which step am I on" is a fact
@@ -919,7 +924,7 @@ private fun DetailBody(
         val tiles = bestTilesFor(snapshot.engine, detail.bests, detail.timesDone, s)
         if (tiles.isNotEmpty()) {
             SectionHeading(s.gymLibrary.sectionBests)
-            BestTiles(tiles = tiles, bests = detail.bests)
+            GlassSection(inset = 14.dp) { BestTiles(tiles = tiles, bests = detail.bests) }
         }
 
         AttemptsSection(
@@ -1258,7 +1263,9 @@ private fun AttemptsSection(
             style = TextStyle(fontFamily = Mincho, fontSize = 17.sp, letterSpacing = track(4), color = c.inkFaint),
         )
     } else {
-        attempts.forEach { attempt -> AttemptRow(attempt = attempt, onClick = { onAttempt(attempt) }) }
+        GlassSection {
+            attempts.forEach { attempt -> AttemptRow(attempt = attempt, onClick = { onAttempt(attempt) }) }
+        }
     }
 }
 
@@ -1268,35 +1275,7 @@ private fun AttemptRow(attempt: SessionSummary, onClick: () -> Unit) {
     val c = LocalTempoColors.current
     val s = LocalStrings.current
     val line = remember(attempt, s) { attemptLine(attempt, s) }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .sizeIn(minHeight = 48.dp)
-            .pressable(TempoShapes.Row, onClick = onClick)
-            .clearAndSetSemantics {
-                role = Role.Button
-                contentDescription = listOfNotNull(line.date, line.score, line.duration, line.chip)
-                    .joinToString(s.fmt.listSeparator)
-            }
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = line.date,
-            style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
-        )
-        if (line.score != null) {
-            Text(
-                text = line.score,
-                style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
-            )
-        }
-        Text(
-            text = line.duration,
-            modifier = Modifier.weight(1f, fill = true),
-            style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
-        )
+    val status: @Composable () -> Unit = {
         if (line.chip != null) {
             // 途中まで is `c.inkFaint` and 自己最高 is `c.accent`: a session that ended early is
             // recorded with dignity, not decorated (`00-plan.md` §4.1 rule 2).
@@ -1310,6 +1289,44 @@ private fun AttemptRow(attempt: SessionSummary, onClick: () -> Unit) {
                 ),
             )
         }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .sizeIn(minHeight = 48.dp)
+            .pressable(TempoShapes.Row, onClick = onClick)
+            .clearAndSetSemantics {
+                role = Role.Button
+                contentDescription = listOfNotNull(line.date, line.score, line.duration, line.chip)
+                    .joinToString(s.fmt.listSeparator)
+            }
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = line.date,
+                style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
+            )
+            if (line.score != null) {
+                Text(
+                    text = line.score,
+                    style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
+                )
+            }
+            Text(
+                text = line.duration,
+                modifier = Modifier.weight(1f, fill = true),
+                style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
+            )
+            if (!c.overWallpaper) status()
+        }
+        // A panel's inset leaves too little width for everything on one line.
+        if (c.overWallpaper) status()
     }
 }
 

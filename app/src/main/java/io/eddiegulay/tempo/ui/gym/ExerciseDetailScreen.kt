@@ -56,6 +56,7 @@ import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.GlassSection
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -357,7 +358,11 @@ fun ExerciseDetailScreen(gym: GymViewModel, exerciseId: String, modifier: Modifi
                 is Loadable.Failed -> FaultStrip(fault = state.fault, onRecover = gym::retry)
                 is Loadable.Ready -> {
                     val tiles = movementTiles(exerciseBestFor(exercise, state.value), s)
-                    if (tiles == null) ExerciseNotice(s.gymExercise.noHistory) else BestTileRow(tiles)
+                    if (tiles == null) {
+                        ExerciseNotice(s.gymExercise.noHistory)
+                    } else {
+                        GlassSection(inset = 14.dp) { BestTileRow(tiles) }
+                    }
                 }
             }
 
@@ -371,12 +376,14 @@ fun ExerciseDetailScreen(gym: GymViewModel, exerciseId: String, modifier: Modifi
                 val rungs = remember(ladder, bests) {
                     ladderRungs(ladder, currentRung(ladder, bests.valueOrNull().orEmpty()))
                 }
-                LadderBlock(
-                    rungs = rungs,
-                    // The tap **replaces** the top of the stack, so one Back always leaves the
-                    // exercise however many rungs were browsed (`00-plan.md` §3, `GymNav.replaceTop`).
-                    onRung = { gym.replaceTop(GymRoute.ExerciseDetail(it.id)) },
-                )
+                GlassSection {
+                    LadderBlock(
+                        rungs = rungs,
+                        // The tap **replaces** the top of the stack, so one Back always leaves the
+                        // exercise however many rungs were browsed (`00-plan.md` §3, `GymNav.replaceTop`).
+                        onRung = { gym.replaceTop(GymRoute.ExerciseDetail(it.id)) },
+                    )
+                }
             }
 
             UsedBySection(
@@ -719,36 +726,38 @@ private fun UsedBySection(
             if (routines.value.isEmpty()) {
                 ExerciseNotice(s.gymExercise.noRoutines)
             } else {
-                FlowRow(Modifier.fillMaxWidth()) {
-                    routines.value.forEachIndexed { index, summary ->
-                        // A built-in's seeded name in the reader's language; a user's routine falls
-                        // through to whatever they typed, in whichever language they typed it (§L10).
-                        val name = summary.displayName(s)
-                        Box(
-                            modifier = Modifier
-                                // A bare name in a `FlowRow` with a separator glyph beside it: no
-                                // fill, no border, so the wash is its only outline — and `minWidth`
-                                // makes a two-glyph routine name a target rather than a hint.
-                                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                                .pressable(TempoShapes.Word) { onRoutine(summary.routineId) }
-                                .clearAndSetSemantics {
-                                    role = Role.Button
-                                    // The separator is decoration and never spoken: it belongs to the
-                                    // visible line, not to the name of a routine.
-                                    contentDescription = name
-                                },
-                            contentAlignment = Alignment.CenterStart,
-                        ) {
-                            Text(
-                                // 七分間 ・ シンディ ・ … — the separator rides on the preceding name so
-                                // it can never wrap to the head of a line on its own.
-                                text = if (index == routines.value.lastIndex) {
-                                    name
-                                } else {
-                                    name + s.fmt.separator
-                                },
-                                style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
-                            )
+                GlassSection {
+                    FlowRow(Modifier.fillMaxWidth()) {
+                        routines.value.forEachIndexed { index, summary ->
+                            // A built-in's seeded name in the reader's language; a user's routine falls
+                            // through to whatever they typed, in whichever language they typed it (§L10).
+                            val name = summary.displayName(s)
+                            Box(
+                                modifier = Modifier
+                                    // A bare name in a `FlowRow` with a separator glyph beside it: no
+                                    // fill, no border, so the wash is its only outline — and `minWidth`
+                                    // makes a two-glyph routine name a target rather than a hint.
+                                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                                    .pressable(TempoShapes.Word) { onRoutine(summary.routineId) }
+                                    .clearAndSetSemantics {
+                                        role = Role.Button
+                                        // The separator is decoration and never spoken: it belongs to the
+                                        // visible line, not to the name of a routine.
+                                        contentDescription = name
+                                    },
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Text(
+                                    // 七分間 ・ シンディ ・ … — the separator rides on the preceding name so
+                                    // it can never wrap to the head of a line on its own.
+                                    text = if (index == routines.value.lastIndex) {
+                                        name
+                                    } else {
+                                        name + s.fmt.separator
+                                    },
+                                    style = TextStyle(fontFamily = Gothic, fontSize = 13.sp, color = c.inkSoft),
+                                )
+                            }
                         }
                     }
                 }

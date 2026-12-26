@@ -73,6 +73,7 @@ import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.GlassSection
 import io.eddiegulay.tempo.ui.rememberMinuteTime
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
@@ -438,9 +439,15 @@ private fun ChartsBody(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp),
     ) {
-        WeeklySessionsChart(range = range, weekly = weekly, onRetry = onRetry)
-        ActiveMinutesChart(range = range, weekly = weekly, onRetry = onRetry)
-        VolumeChart(range = range, volume = volume, gate = gate, today = today, onRetry = onRetry)
+        GlassSection(gap = 5.dp, inset = 12.dp) {
+            WeeklySessionsChart(range = range, weekly = weekly, onRetry = onRetry)
+        }
+        GlassSection(gap = 5.dp, inset = 12.dp) {
+            ActiveMinutesChart(range = range, weekly = weekly, onRetry = onRetry)
+        }
+        GlassSection(gap = 5.dp, inset = 12.dp) {
+            VolumeChart(range = range, volume = volume, gate = gate, today = today, onRetry = onRetry)
+        }
 
         Spacer(Modifier.height(10.dp))
         ChartsCenteredAction(label = s.gymRecords.seeHistory, onClick = onHistory)

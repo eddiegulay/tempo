@@ -79,6 +79,7 @@ import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.HeaderAction
 import io.eddiegulay.tempo.ui.TempoValueWheel
+import io.eddiegulay.tempo.ui.glass.GlassSection
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -466,12 +467,14 @@ private fun PickerBody(
         } else {
             groups.forEach { (pattern, exercises) ->
                 PatternHeading(pattern.label(LocalStrings.current))
-                exercises.forEach { exercise ->
-                    ExerciseRow(
-                        exercise = exercise,
-                        selected = exercise.id == selectedId,
-                        onClick = { onSelect(exercise) },
-                    )
+                GlassSection {
+                    exercises.forEach { exercise ->
+                        ExerciseRow(
+                            exercise = exercise,
+                            selected = exercise.id == selectedId,
+                            onClick = { onSelect(exercise) },
+                        )
+                    }
                 }
             }
         }
@@ -480,19 +483,21 @@ private fun PickerBody(
         // prescription block would be a set of controls for a station that does not exist.
         Column(Modifier.fillMaxWidth().animateContentSize(tween(220, easing = LinearOutSlowInEasing))) {
             if (selected != null) {
-                PrescriptionBlock(
-                    draft = draft,
-                    index = index,
-                    engine = engine,
-                    exercise = selected,
-                    measure = measure,
-                    reps = reps,
-                    seconds = seconds,
-                    onMeasure = onMeasure,
-                    onReps = onReps,
-                    onSeconds = onSeconds,
-                    onRemove = onRemove,
-                )
+                GlassSection(gap = 12.dp) {
+                    PrescriptionBlock(
+                        draft = draft,
+                        index = index,
+                        engine = engine,
+                        exercise = selected,
+                        measure = measure,
+                        reps = reps,
+                        seconds = seconds,
+                        onMeasure = onMeasure,
+                        onReps = onReps,
+                        onSeconds = onSeconds,
+                        onRemove = onRemove,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(24.dp))

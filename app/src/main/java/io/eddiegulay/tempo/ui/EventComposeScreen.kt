@@ -54,6 +54,7 @@ import io.eddiegulay.tempo.calendar.rememberCalendarPermissionState
 import io.eddiegulay.tempo.data.TempoFault
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
+import io.eddiegulay.tempo.ui.glass.GlassSection
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -214,76 +215,78 @@ fun EventComposeScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifi
                 )
             }
 
-            TitleField(
-                value = title,
-                readOnly = readOnly,
-                // Straight into typing on a new event; on an edit the user came to change something
-                // specific, and a keyboard in their face is presumptuous.
-                autoFocus = editing == null,
-                onChange = { title = it },
-            )
-
-            if (readOnly && editing?.recurring == true) {
-                Text(
-                    text = s.calendar.recurringNotice,
-                    modifier = Modifier.padding(top = 10.dp),
-                    style = TextStyle(fontFamily = Mincho, fontSize = 12.sp, letterSpacing = 2.sp, color = c.inkFaint),
+            GlassSection {
+                TitleField(
+                    value = title,
+                    readOnly = readOnly,
+                    // Straight into typing on a new event; on an edit the user came to change something
+                    // specific, and a keyboard in their face is presumptuous.
+                    autoFocus = editing == null,
+                    onChange = { title = it },
                 )
-            }
 
-            Spacer(Modifier.height(10.dp))
+                if (readOnly && editing?.recurring == true) {
+                    Text(
+                        text = s.calendar.recurringNotice,
+                        modifier = Modifier.padding(top = 10.dp),
+                        style = TextStyle(fontFamily = Mincho, fontSize = 12.sp, letterSpacing = 2.sp, color = c.inkFaint),
+                    )
+                }
 
-            ToggleRow(
-                label = s.calendar.allDay,
-                on = allDay,
-                enabled = !readOnly,
-                onToggle = {
-                    allDay = !allDay
-                    open = Picker.None
-                },
-            )
-            Rule()
+                Spacer(Modifier.height(10.dp))
 
-            PickerRow(
-                label = s.calendar.fieldStart,
-                value = formatValue(start, allDay, s),
-                enabled = !readOnly,
-                expanded = open == Picker.Start,
-                onClick = { open = if (open == Picker.Start) Picker.None else Picker.Start },
-                onChange = { picked ->
-                    // Drag the end along so the duration the user already chose survives a change of
-                    // start — until it would land before the start, which nothing should allow.
-                    val span = Duration.between(start, end).coerceAtLeast(Duration.ofHours(1))
-                    start = picked
-                    if (!end.isAfter(picked)) end = picked.plus(span)
-                },
-                current = start,
-                allDay = allDay,
-            )
-            Rule()
-
-            PickerRow(
-                label = s.calendar.fieldEnd,
-                value = formatValue(end, allDay, s),
-                enabled = !readOnly,
-                expanded = open == Picker.End,
-                onClick = { open = if (open == Picker.End) Picker.None else Picker.End },
-                onChange = { picked -> end = if (picked.isAfter(start)) picked else start.plusHours(1) },
-                current = end,
-                allDay = allDay,
-            )
-            Rule()
-
-            LocationField(value = location, readOnly = readOnly, onChange = { location = it })
-
-            // Only worth asking when there is a real choice to make.
-            if (!readOnly && calendars.size > 1) {
+                ToggleRow(
+                    label = s.calendar.allDay,
+                    on = allDay,
+                    enabled = !readOnly,
+                    onToggle = {
+                        allDay = !allDay
+                        open = Picker.None
+                    },
+                )
                 Rule()
-                CalendarChips(
-                    calendars = calendars,
-                    selectedId = calendarId,
-                    onSelect = { calendarId = it },
+
+                PickerRow(
+                    label = s.calendar.fieldStart,
+                    value = formatValue(start, allDay, s),
+                    enabled = !readOnly,
+                    expanded = open == Picker.Start,
+                    onClick = { open = if (open == Picker.Start) Picker.None else Picker.Start },
+                    onChange = { picked ->
+                        // Drag the end along so the duration the user already chose survives a change of
+                        // start — until it would land before the start, which nothing should allow.
+                        val span = Duration.between(start, end).coerceAtLeast(Duration.ofHours(1))
+                        start = picked
+                        if (!end.isAfter(picked)) end = picked.plus(span)
+                    },
+                    current = start,
+                    allDay = allDay,
                 )
+                Rule()
+
+                PickerRow(
+                    label = s.calendar.fieldEnd,
+                    value = formatValue(end, allDay, s),
+                    enabled = !readOnly,
+                    expanded = open == Picker.End,
+                    onClick = { open = if (open == Picker.End) Picker.None else Picker.End },
+                    onChange = { picked -> end = if (picked.isAfter(start)) picked else start.plusHours(1) },
+                    current = end,
+                    allDay = allDay,
+                )
+                Rule()
+
+                LocationField(value = location, readOnly = readOnly, onChange = { location = it })
+
+                // Only worth asking when there is a real choice to make.
+                if (!readOnly && calendars.size > 1) {
+                    Rule()
+                    CalendarChips(
+                        calendars = calendars,
+                        selectedId = calendarId,
+                        onSelect = { calendarId = it },
+                    )
+                }
             }
 
             Spacer(Modifier.height(32.dp))
