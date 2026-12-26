@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.ui.faultCopy
 import io.eddiegulay.tempo.ui.theme.Gothic
+import io.eddiegulay.tempo.ui.glass.GlassPane
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
 import io.eddiegulay.tempo.ui.theme.TempoShapes
@@ -150,6 +151,7 @@ fun QuitSheet(
     quit: SessionOverlayUi.Quit,
     actions: SessionActions,
     modifier: Modifier = Modifier,
+    glass: GlassPane? = null,
 ) {
     val c = LocalTempoColors.current
     val strings = LocalStrings.current
@@ -176,6 +178,7 @@ fun QuitSheet(
         onDismiss = actions::onQuitDismissed,
         modifier = modifier,
         dismissable = !quit.saving,
+        glass = glass,
     ) {
         Text(
             text = s.quitTitle,

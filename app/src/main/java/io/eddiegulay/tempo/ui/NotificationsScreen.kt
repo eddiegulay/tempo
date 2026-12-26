@@ -1,5 +1,6 @@
 package io.eddiegulay.tempo.ui
 
+import android.os.Build
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -75,6 +76,11 @@ import io.eddiegulay.tempo.notification.NotificationGroup
 import io.eddiegulay.tempo.notification.TempoNotification
 import io.eddiegulay.tempo.notification.TempoNotificationAction
 import io.eddiegulay.tempo.notification.TempoNotificationListener
+import io.eddiegulay.tempo.ui.glass.GlassPane
+import io.eddiegulay.tempo.ui.glass.glass
+import io.eddiegulay.tempo.ui.glass.glassSource
+import io.eddiegulay.tempo.ui.glass.rememberGlassPane
+import io.eddiegulay.tempo.ui.glass.textGlassLook
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -98,6 +104,7 @@ fun NotificationsScreen(
     onCloseShare: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val undoGlass = rememberGlassPane()
     val c = LocalTempoColors.current
     val s = LocalStrings.current
     val context = LocalContext.current
@@ -173,6 +180,7 @@ fun NotificationsScreen(
                 else -> LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
+                        .glassSource(undoGlass)
                         .padding(horizontal = 22.dp, vertical = 6.dp)
                         .then(if (sharingKey != null) Modifier.clearAndSetSemantics { } else Modifier),
                     contentPadding = PaddingValues(bottom = 96.dp),
@@ -219,6 +227,7 @@ fun NotificationsScreen(
                 UndoStrip(
                     count = pending.size,
                     onUndo = { viewModel.undoDismiss() },
+                    glass = undoGlass,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
@@ -572,15 +581,19 @@ private fun ClearAllButton(onClick: () -> Unit) {
  * same object as the notification cards it hovers over, and the bottom margin clears the capsule.
  */
 @Composable
-private fun UndoStrip(count: Int, onUndo: () -> Unit, modifier: Modifier = Modifier) {
+private fun UndoStrip(count: Int, onUndo: () -> Unit, glass: GlassPane?, modifier: Modifier = Modifier) {
     val c = LocalTempoColors.current
+    val body = if (glass != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Modifier.glass(glass, textGlassLook(c, corner = 18.dp))
+    } else {
+        Modifier.clip(TempoShapes.Card).background(c.card)
+    }
     val s = LocalStrings.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 22.dp, end = 22.dp, bottom = 84.dp)
-            .clip(TempoShapes.Card)
-            .background(c.card)
+            .then(body)
             .padding(start = 18.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

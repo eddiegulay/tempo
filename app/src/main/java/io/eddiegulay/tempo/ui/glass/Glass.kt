@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
+import io.eddiegulay.tempo.ui.theme.TempoColors
 import kotlin.math.ceil
 
 /** How a pane looks. [pressScale] and [pressedCorner] are where a full press takes its shape. */
@@ -57,6 +58,15 @@ data class GlassLook(
     val blur: Dp = 3.dp,
     val pressScale: Float = 1f,
     val pressedCorner: Dp = corner,
+)
+
+/** Glass that carries sentences rather than icons: more blur and more body, so what is behind recedes. */
+fun textGlassLook(colors: TempoColors, corner: Dp, bottomCorner: Dp = corner) = GlassLook(
+    tint = colors.bgSolid.copy(alpha = 0.76f),
+    edge = colors.hair,
+    corner = corner,
+    bottomCorner = bottomCorner,
+    blur = 10.dp,
 )
 
 /** Ties one [glassSource] to the one [glass] floating over it. They must be siblings, never nested. */

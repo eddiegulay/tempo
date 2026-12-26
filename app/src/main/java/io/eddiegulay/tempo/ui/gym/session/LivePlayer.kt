@@ -1,5 +1,6 @@
 package io.eddiegulay.tempo.ui.gym.session
 
+import android.os.Build
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.AnnotatedString
 import android.provider.Settings
@@ -67,6 +68,11 @@ import io.eddiegulay.tempo.ui.Enso
 import io.eddiegulay.tempo.ui.faultCopy
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.InkPressIndication
+import io.eddiegulay.tempo.ui.glass.GlassPane
+import io.eddiegulay.tempo.ui.glass.glass
+import io.eddiegulay.tempo.ui.glass.glassSource
+import io.eddiegulay.tempo.ui.glass.rememberGlassPane
+import io.eddiegulay.tempo.ui.glass.textGlassLook
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
 import io.eddiegulay.tempo.ui.theme.TempoShapes
@@ -248,29 +254,32 @@ fun LivePlayer(state: SessionUiState, actions: SessionActions, modifier: Modifie
             LocalGymAnimations provides animations,
             LocalHeroCap provides if (cap.value < 88f) cap else 88.sp,
         ) {
-            if (paused != null) {
-                PausedPage(state, paused, actions)
-            } else {
-                Crossfade(
-                    targetState = body,
-                    animationSpec = tween(
-                        durationMillis = if (animations) PHASE_SWAP_MS else 0,
-                        easing = LinearOutSlowInEasing,
-                    ),
-                    label = "phase",
-                ) { key ->
-                    val frame = if (key == body) state else lastFrames[key] ?: state
-                    when (key) {
-                        PlayerBody.Prepare -> PreparePage(frame, actions)
-                        PlayerBody.Work -> WorkPage(frame, actions)
-                        PlayerBody.Reps -> RepsPage(frame, actions)
-                        PlayerBody.Rest -> RestPage(frame, actions)
+            val sheetGlass = rememberGlassPane()
+            Box(Modifier.fillMaxSize().glassSource(sheetGlass)) {
+                if (paused != null) {
+                    PausedPage(state, paused, actions)
+                } else {
+                    Crossfade(
+                        targetState = body,
+                        animationSpec = tween(
+                            durationMillis = if (animations) PHASE_SWAP_MS else 0,
+                            easing = LinearOutSlowInEasing,
+                        ),
+                        label = "phase",
+                    ) { key ->
+                        val frame = if (key == body) state else lastFrames[key] ?: state
+                        when (key) {
+                            PlayerBody.Prepare -> PreparePage(frame, actions)
+                            PlayerBody.Work -> WorkPage(frame, actions)
+                            PlayerBody.Reps -> RepsPage(frame, actions)
+                            PlayerBody.Rest -> RestPage(frame, actions)
+                        }
                     }
                 }
             }
 
             (state.overlay as? SessionOverlayUi.Quit)?.let { quit ->
-                QuitSheet(state, quit, actions)
+                QuitSheet(state, quit, actions, glass = sheetGlass)
             }
         }
     }
@@ -530,6 +539,8 @@ private fun FixedLine(height: Dp, content: @Composable () -> Unit) {
  * @param dismissable the scrim's tap. False while a write is in flight — §A QUIT_SHEET's `Saving`
  *   makes the rows non-interactive and **does not dismiss the sheet**, and a scrim that still
  *   dismissed would be a fourth outcome nobody chose.
+ * @param glass the page behind, for a sheet whose page is standing still. The rep wheel passes none:
+ *   its page keeps ticking, and every tick would blur the sheet again.
  */
 @Composable
 internal fun PlayerSheet(
@@ -537,11 +548,19 @@ internal fun PlayerSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     dismissable: Boolean = true,
+    glass: GlassPane? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = LocalTempoColors.current
     val millis = if (LocalGymAnimations.current) SHEET_MS else 0
     val spec = tween<Float>(durationMillis = millis, easing = LinearOutSlowInEasing)
+    val body = if (glass != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Modifier.glass(glass, textGlassLook(c, corner = 22.dp, bottomCorner = 0.dp))
+    } else {
+        Modifier
+            .clip(TempoShapes.Sheet.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)))
+            .background(c.card)
+    }
 
     Box(modifier.fillMaxSize()) {
         AnimatedVisibility(visible, enter = fadeIn(spec), exit = fadeOut(spec)) {
@@ -570,8 +589,7 @@ internal fun PlayerSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(TempoShapes.Sheet.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)))
-                    .background(c.card)
+                    .then(body)
                     .padding(horizontal = 24.dp, vertical = 20.dp),
                 content = content,
             )
