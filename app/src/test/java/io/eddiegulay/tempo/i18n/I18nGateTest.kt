@@ -67,6 +67,9 @@ class I18nGateTest {
         "GymWrite.kt" to "an exception message. Never rendered",
         "LanguageDialog.kt" to "日本語 — the endonym. Deliberately untranslated (§L6)",
         "OnboardingScreen.kt" to "日本語 — the same endonym, on the first-run language row",
+        "NotificationShareContent.kt" to
+            "media captions other apps write (スタンプ, 写真). Matched against incoming notifications in " +
+            "either UI language, never rendered",
         "HomeScreen.kt" to
             "静 — the hanko. A seal is a mark rather than a word, and it is the same mark in both " +
             "languages",

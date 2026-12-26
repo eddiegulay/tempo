@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-26
+
 ### Added
 - **Material Glass (硝子).** A second style beside washi, chosen from the drop icon in the Search
   header. Your system wallpaper shows behind Tempo, under a veil that is thin on Home and heavier
