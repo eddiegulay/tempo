@@ -31,6 +31,7 @@ fun Modifier.glassPanel(
     last: Boolean = true,
     corner: Dp = 18.dp,
     ruleInset: Dp = 56.dp,
+    tint: Color = Color.Transparent,
 ): Modifier {
     if (!colors.overWallpaper) return this
     val dark = colors.isDark
@@ -54,6 +55,7 @@ fun Modifier.glassPanel(
                 val at = Offset(0f, top)
                 val area = Size(size.width, bottom - top)
                 drawRoundRect(body, at, area, radius)
+                drawRoundRect(tint, at, area, radius)
                 drawRoundRect(sheen, at, area, radius)
                 drawRoundRect(
                     rim,
@@ -76,8 +78,13 @@ fun Modifier.glassPanel(
 }
 
 /** A card's fill: a glass panel in Material Glass, the plain [TempoColors.card] tint in [shape] in Washi. */
-fun Modifier.cardFill(colors: TempoColors, shape: Shape = RectangleShape, corner: Dp = 18.dp): Modifier =
-    if (colors.overWallpaper) glassPanel(colors, corner = corner) else background(colors.card, shape)
+fun Modifier.cardFill(
+    colors: TempoColors,
+    shape: Shape = RectangleShape,
+    corner: Dp = 18.dp,
+    tint: Color = Color.Transparent,
+): Modifier =
+    if (colors.overWallpaper) glassPanel(colors, corner = corner, tint = tint) else background(colors.card, shape)
 
 /** A floating glass bar or menu. Without the shader it is a nearly solid tint, so its text stays clear. */
 fun Modifier.floatingGlass(

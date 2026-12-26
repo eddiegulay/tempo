@@ -508,8 +508,7 @@ private fun RecordsBodyContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
-            // The seated tab bar, shallower than the launcher's floating dock (`00-plan.md` §3.2).
-            .padding(bottom = 88.dp),
+            .padding(bottom = gymTabPageBottom()),
     ) {
         MonthPager(
             month = month,

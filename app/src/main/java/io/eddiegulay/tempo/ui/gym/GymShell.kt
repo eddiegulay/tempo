@@ -53,6 +53,8 @@ import io.eddiegulay.tempo.gym.TrainingControl
 import io.eddiegulay.tempo.gym.currentTab
 import io.eddiegulay.tempo.gym.tabBarVisible
 import io.eddiegulay.tempo.ui.FaultPanel
+import io.eddiegulay.tempo.ui.glass.glassSource
+import io.eddiegulay.tempo.ui.glass.rememberGlassPane
 import io.eddiegulay.tempo.ui.gym.session.CompletePage
 import io.eddiegulay.tempo.ui.gym.session.LivePlayer
 import io.eddiegulay.tempo.ui.gym.session.SessionActions
@@ -122,8 +124,27 @@ fun GymShell(gym: GymViewModel, onExit: () -> Unit, modifier: Modifier = Modifie
 
     val slide = with(LocalDensity.current) { 8.dp.roundToPx() }
 
+    val floating = LocalTempoColors.current.overWallpaper
+    val tabGlass = rememberGlassPane()
+    val tabBar: @Composable (Modifier) -> Unit = { barModifier ->
+        AnimatedVisibility(
+            modifier = barModifier,
+            visible = tabBarVisible(stack),
+            enter = fadeIn(tween(160, easing = LinearOutSlowInEasing)) +
+                slideInVertically(tween(160, easing = LinearOutSlowInEasing)) { slide },
+            exit = fadeOut(tween(160, easing = FastOutLinearInEasing)) +
+                slideOutVertically(tween(160, easing = FastOutLinearInEasing)) { slide },
+        ) {
+            if (floating) {
+                FloatingGymTabBar(currentTab(stack), gym::selectTab, tabGlass)
+            } else {
+                GymTabBar(current = currentTab(stack), onSelect = gym::selectTab)
+            }
+        }
+    }
+
     Box(modifier.fillMaxSize().gymEntrance()) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().glassSource(tabGlass)) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 AnimatedContent(
                     targetState = GymFrame(stack.last(), stack.size),
@@ -166,16 +187,9 @@ fun GymShell(gym: GymViewModel, onExit: () -> Unit, modifier: Modifier = Modifie
                 }
             }
 
-            AnimatedVisibility(
-                visible = tabBarVisible(stack),
-                enter = fadeIn(tween(160, easing = LinearOutSlowInEasing)) +
-                    slideInVertically(tween(160, easing = LinearOutSlowInEasing)) { slide },
-                exit = fadeOut(tween(160, easing = FastOutLinearInEasing)) +
-                    slideOutVertically(tween(160, easing = FastOutLinearInEasing)) { slide },
-            ) {
-                GymTabBar(current = currentTab(stack), onSelect = gym::selectTab)
-            }
+            if (!floating) tabBar(Modifier)
         }
+        if (floating) tabBar(Modifier.align(Alignment.BottomCenter))
     }
 }
 

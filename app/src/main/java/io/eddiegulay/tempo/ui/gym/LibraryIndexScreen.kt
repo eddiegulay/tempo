@@ -677,8 +677,7 @@ private fun LibraryList(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 22.dp, vertical = 6.dp),
-        // The seated tab bar, which is shallower than the launcher's floating dock (`00-plan.md` §3.2).
-        contentPadding = PaddingValues(bottom = 88.dp),
+        contentPadding = PaddingValues(bottom = gymTabPageBottom()),
     ) {
         routineSection(s.gymLibrary.sectionFrequent, "frequent", routines.frequent, onOpen, onMenu)
         routineSection(s.gymLibrary.sectionBuiltIn, "builtin", routines.builtIn, onOpen, onMenu)

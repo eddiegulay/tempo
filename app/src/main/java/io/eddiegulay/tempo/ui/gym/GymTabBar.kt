@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,12 +30,16 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.eddiegulay.tempo.gym.GymTab
 import io.eddiegulay.tempo.gym.label
 import io.eddiegulay.tempo.i18n.Lang
 import io.eddiegulay.tempo.i18n.LocalStrings
+import io.eddiegulay.tempo.ui.glass.GlassPane
+import io.eddiegulay.tempo.ui.glass.floatingGlass
+import io.eddiegulay.tempo.ui.glass.textGlassLook
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
 
@@ -41,7 +48,7 @@ import io.eddiegulay.tempo.ui.theme.Mincho
  *
  * **Every choice here is an inversion of the launcher's dock, and that is the whole design.** The
  * dock is a floating `RoundedCornerShape(percent = 50)` pill of three line glyphs on `c.card` with a
- * 0.5.dp accent border, frosted with `wetPaper` over sub-screens. This bar is seated and full-width
+ * 0.5.dp accent border, frosted with `wetPaper` over sub-screens. In Washi, this bar is seated and full-width
  * rather than floating, words rather than glyphs, carries a top hairline, and is never frosted. One
  * glance has to tell the user which of the two modes they are in, and a bar that merely *differed*
  * would read as the same chrome drawn slightly wrong (`00-plan.md` §3.2, `01-shell.md` §A.4).
@@ -84,6 +91,44 @@ fun GymTabBar(current: GymTab?, onSelect: (GymTab) -> Unit, modifier: Modifier =
             }
         }
     }
+}
+
+private val FloatingBarHeight = 60.dp
+private val FloatingBarBottom = 12.dp
+
+/** Material Glass's tab bar. It keeps the words, which are what set it apart from the launcher's dock. */
+@Composable
+internal fun FloatingGymTabBar(current: GymTab?, onSelect: (GymTab) -> Unit, glass: GlassPane?) {
+    val c = LocalTempoColors.current
+    val look = textGlassLook(c, FloatingBarHeight / 2).copy(tint = c.bgSolid.copy(alpha = 0.55f))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(start = 22.dp, end = 22.dp, bottom = FloatingBarBottom)
+            .floatingGlass(glass, c, look)
+            .selectableGroup()
+            .height(FloatingBarHeight),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GymTab.entries.forEach { tab ->
+            GymTabItem(
+                tab = tab,
+                selected = tab == current,
+                onSelect = { onSelect(tab) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+/** Room under a tab page's last item: air above the seated bar, or clearance for the floating one. */
+@Composable
+internal fun gymTabPageBottom(): Dp = if (LocalTempoColors.current.overWallpaper) {
+    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+        FloatingBarBottom + FloatingBarHeight + 24.dp
+} else {
+    88.dp
 }
 
 /**

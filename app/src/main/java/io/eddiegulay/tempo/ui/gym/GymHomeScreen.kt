@@ -208,8 +208,7 @@ fun GymHomeScreen(gym: GymViewModel, modifier: Modifier = Modifier) {
 
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 6.dp),
-                    // 88.dp, not the launcher's 96.dp: the gym's tab bar is seated rather than floating.
-                    contentPadding = PaddingValues(bottom = 88.dp),
+                    contentPadding = PaddingValues(bottom = gymTabPageBottom()),
                 ) {
                     // A failed *write* — a duplicate, an archive — states itself in place and leaves the
                     // page alone. It is never a reason to blank the feed behind it.

@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format is based on
 - **Glass cards everywhere.** In Material Glass, notifications, calendar and training cards, hidden apps
   and search areas are glass panels, and the veil behind lists thins to show more of your wallpaper
   wherever small text stays readable.
+- **Training in glass.** In Material Glass the three tabs float over the page and lists run beneath them,
+  and a routine's Start button is tinted red.
 
 ## [0.9.0] - 2026-12-26
 

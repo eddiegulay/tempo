@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -992,7 +993,11 @@ private fun StartButton(name: String, starting: Boolean, block: StartBlock, onSt
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .cardFill(c, TempoShapes.Card)
+            .cardFill(
+                c,
+                TempoShapes.Card,
+                tint = if (enabled) c.accent.copy(alpha = 0.34f) else Color.Transparent,
+            )
             .pressable(TempoShapes.Card, enabled = enabled, onClick = onStart)
             .semantics {
                 role = Role.Button
@@ -1007,7 +1012,11 @@ private fun StartButton(name: String, starting: Boolean, block: StartBlock, onSt
                 fontFamily = Mincho,
                 fontSize = 20.sp,
                 letterSpacing = track(4),
-                color = if (enabled) c.accent else c.inkFaint,
+                color = when {
+                    !enabled -> c.inkFaint
+                    c.overWallpaper -> c.ink
+                    else -> c.accent
+                },
             ),
         )
     }
