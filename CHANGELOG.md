@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+- **Material Glass reaches the app list.** Apps sit on glass panels, one per letter, and scroll under a
+  floating glass search bar. Search results get panels too. Washi's list is unchanged.
+
 ## [0.9.0] - 2026-12-26
 
 ### Added

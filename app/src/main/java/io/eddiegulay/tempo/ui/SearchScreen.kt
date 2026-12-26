@@ -3,6 +3,7 @@ package io.eddiegulay.tempo.ui
 import android.app.ActivityOptions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -36,7 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +54,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,6 +72,7 @@ import io.eddiegulay.tempo.search.AppMatch
 import io.eddiegulay.tempo.search.HandOffKind
 import io.eddiegulay.tempo.search.SpotifyHit
 import io.eddiegulay.tempo.search.appCategoryLabel
+import io.eddiegulay.tempo.search.appSections
 import io.eddiegulay.tempo.search.handOffsAboveApps
 import io.eddiegulay.tempo.search.isNumberShaped
 import io.eddiegulay.tempo.search.matchAppFields
@@ -72,6 +80,11 @@ import io.eddiegulay.tempo.search.matchCalendarFields
 import io.eddiegulay.tempo.search.shouldOfferSpotify
 import io.eddiegulay.tempo.search.songTitle
 import io.eddiegulay.tempo.search.visibleHandOffs
+import io.eddiegulay.tempo.ui.glass.floatingGlass
+import io.eddiegulay.tempo.ui.glass.glassPanel
+import io.eddiegulay.tempo.ui.glass.glassSource
+import io.eddiegulay.tempo.ui.glass.rememberGlassPane
+import io.eddiegulay.tempo.ui.glass.textGlassLook
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -132,6 +145,9 @@ fun SearchScreen(
             if (q.isEmpty()) apps
             else apps.filter { matchAppFields(it.label, it.packageName, q) }
         }
+    }
+    val sections = remember(filtered, query, c.overWallpaper) {
+        if (c.overWallpaper && query.isBlank()) appSections(filtered) { it.label } else listOf(filtered)
     }
     val availability = remember(inventory, blockade) { viewModel.handOffAvailability() }
     val matches = remember(filtered) { filtered.map { AppMatch(it.label, it.packageName) } }
@@ -199,73 +215,35 @@ fun SearchScreen(
         }
     }
 
-    Column(modifier.fillMaxSize()) {
-        Column(Modifier.padding(start = 26.dp, end = 26.dp, top = 20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = s.search.heading,
-                    style = TextStyle(fontFamily = Mincho, fontSize = 14.sp, letterSpacing = track(6), color = c.inkFaint),
-                )
-                // Trailing controls: hidden-apps filter page, then the theme toggle (relocated from
-                // the dock). Both stay faint, mirroring the prototype's quiet chrome.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    HeaderIconButton(
-                        paths = TempoIcons.EyeOff,
-                        contentDescription = s.search.hiddenApps,
-                        onClick = onOpenFilter,
-                    )
-                    HeaderIconButton(
-                        paths = if (isDark) TempoIcons.Sun else TempoIcons.Moon,
-                        contentDescription = if (isDark) s.search.toLightTheme else s.search.toDarkTheme,
-                        onClick = onToggleTheme,
-                    )
-                    HeaderIconButton(
-                        paths = TempoIcons.Drop,
-                        contentDescription = s.search.style,
-                        onClick = { showStyle = true },
-                    )
-                    HeaderIconButton(
-                        paths = TempoIcons.Globe,
-                        contentDescription = s.search.language,
-                        onClick = { showLanguage = true },
-                    )
-                }
-            }
-            Box(Modifier.height(14.dp))
-            BasicTextField(
-                value = query,
-                onValueChange = viewModel::onSearchQueryChange,
-                singleLine = true,
-                textStyle = TextStyle(fontFamily = Mincho, fontSize = 26.sp, color = c.ink),
-                cursorBrush = SolidColor(c.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = { launchTop() }),
-                modifier = Modifier.fillMaxWidth(),
-                decorationBox = { inner ->
-                    Column {
-                        Box(Modifier.padding(vertical = 8.dp, horizontal = 2.dp)) {
-                            if (query.isEmpty()) {
-                                Text(
-                                    text = s.search.placeholder,
-                                    style = TextStyle(fontFamily = Mincho, fontSize = 26.sp, color = c.inkFaint),
-                                )
-                            }
-                            inner()
-                        }
-                        Box(Modifier.fillMaxWidth().height(1.5.dp).background(c.hair))
-                    }
-                },
+    val actions: @Composable () -> Unit = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            HeaderIconButton(
+                paths = TempoIcons.EyeOff,
+                contentDescription = s.search.hiddenApps,
+                onClick = onOpenFilter,
+            )
+            HeaderIconButton(
+                paths = if (isDark) TempoIcons.Sun else TempoIcons.Moon,
+                contentDescription = if (isDark) s.search.toLightTheme else s.search.toDarkTheme,
+                onClick = onToggleTheme,
+            )
+            HeaderIconButton(
+                paths = TempoIcons.Drop,
+                contentDescription = s.search.style,
+                onClick = { showStyle = true },
+            )
+            HeaderIconButton(
+                paths = TempoIcons.Globe,
+                contentDescription = s.search.language,
+                onClick = { showLanguage = true },
             )
         }
-
+    }
+    val results: @Composable (Modifier, Dp) -> Unit = { listModifier, listTop ->
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f).imePadding(),
+            modifier = listModifier.imePadding(),
             // Bottom inset clears the floating dock pill (capsule + indicator) so the last row is reachable.
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = listTop, bottom = 96.dp),
         ) {
             if (loading || noResults) {
                 item {
@@ -303,8 +281,17 @@ fun SearchScreen(
                     )
                 }
             }
-            items(filtered, key = { it.key }) { app ->
-                AppRow(viewModel = viewModel, app = app)
+            sections.forEachIndexed { at, section ->
+                itemsIndexed(section, key = { _, app -> app.key }) { index, app ->
+                    val first = index == 0
+                    AppRow(
+                        viewModel = viewModel,
+                        app = app,
+                        modifier = Modifier
+                            .padding(top = if (first && at > 0) 10.dp else 0.dp)
+                            .glassPanel(c, first = first, last = index == section.lastIndex),
+                    )
+                }
             }
             if (!peopleFirst) {
                 peopleBlock(
@@ -347,10 +334,11 @@ fun SearchScreen(
                             .semantics { heading() },
                     )
                 }
-                items(calendarHits, key = { "cal:${it.key}" }) { event ->
+                itemsIndexed(calendarHits, key = { _, it -> "cal:${it.key}" }) { index, event ->
                     CalendarHitRow(
                         event = event,
                         onClick = { viewModel.openInCalendarApp(context, event) },
+                        modifier = Modifier.glassPanel(c, first = index == 0, last = index == calendarHits.lastIndex),
                     )
                 }
             }
@@ -367,6 +355,69 @@ fun SearchScreen(
                     onHit = { viewModel.launchSpotifyTrack(context, it) },
                     onOpen = { viewModel.launchSpotifySearch(context, query) },
                 )
+            }
+        }
+    }
+
+    if (!c.overWallpaper) {
+        Column(modifier.fillMaxSize()) {
+            Column(Modifier.padding(start = 26.dp, end = 26.dp, top = 20.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = s.search.heading,
+                        style = TextStyle(fontFamily = Mincho, fontSize = 14.sp, letterSpacing = track(6), color = c.inkFaint),
+                    )
+                    actions()
+                }
+                Box(Modifier.height(14.dp))
+                SearchField(
+                    query = query,
+                    onQueryChange = viewModel::onSearchQueryChange,
+                    onGo = launchTop,
+                    fontSize = 26.sp,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Box(Modifier.fillMaxWidth().height(1.5.dp).background(c.hair))
+            }
+            results(Modifier.fillMaxWidth().weight(1f), 18.dp)
+        }
+    } else {
+        val barGlass = rememberGlassPane()
+        Box(modifier.fillMaxSize()) {
+            results(
+                Modifier
+                    .fillMaxSize()
+                    // Rows vanish behind the bar instead of showing again in the gap above it.
+                    .drawWithContent {
+                        clipRect(top = (BarTop + BarHeight / 2).toPx()) { this@drawWithContent.drawContent() }
+                    }
+                    .glassSource(barGlass),
+                BarTop + BarHeight + 14.dp,
+            )
+            // Rows scrolled up here are hidden, so they must not take taps either.
+            Box(Modifier.fillMaxWidth().height(BarTop + BarHeight).pointerInput(Unit) { detectTapGestures { } })
+            Row(
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, top = BarTop)
+                    .fillMaxWidth()
+                    .height(BarHeight)
+                    .floatingGlass(barGlass, c, textGlassLook(c, BarHeight / 2).copy(tint = c.bgSolid.copy(alpha = 0.50f)))
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .padding(start = 20.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SearchField(
+                    query = query,
+                    onQueryChange = viewModel::onSearchQueryChange,
+                    onGo = launchTop,
+                    fontSize = 20.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                actions()
             }
         }
     }
@@ -397,8 +448,44 @@ fun SearchScreen(
     }
 }
 
+private val BarTop = 10.dp
+private val BarHeight = 60.dp
+
 @Composable
-private fun AppRow(viewModel: LauncherViewModel, app: AppInfo) {
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onGo: () -> Unit,
+    fontSize: TextUnit,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalTempoColors.current
+    val s = LocalStrings.current
+    BasicTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        textStyle = TextStyle(fontFamily = Mincho, fontSize = fontSize, color = c.ink),
+        cursorBrush = SolidColor(c.accent),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+        keyboardActions = KeyboardActions(onGo = { onGo() }),
+        modifier = modifier,
+        decorationBox = { inner ->
+            Box(Modifier.padding(vertical = 8.dp, horizontal = 2.dp)) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = s.search.placeholder,
+                        style = TextStyle(fontFamily = Mincho, fontSize = fontSize, color = c.inkFaint),
+                    )
+                }
+                inner()
+            }
+        },
+    )
+}
+
+@Composable
+private fun AppRow(viewModel: LauncherViewModel, app: AppInfo, modifier: Modifier = Modifier) {
     val c = LocalTempoColors.current
     val s = LocalStrings.current
     val context = LocalContext.current
@@ -407,7 +494,7 @@ private fun AppRow(viewModel: LauncherViewModel, app: AppInfo) {
     var menuOpen by remember { mutableStateOf(false) }
     var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
 
-    Box {
+    Box(modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -517,10 +604,15 @@ private fun LazyListScope.peopleBlock(
     }
     if (showAllow) {
         item(key = "people:allow") {
-            ContactsAllowRow(label = allowLabel, hint = allowHint, onClick = onAllow)
+            ContactsAllowRow(
+                label = allowLabel,
+                hint = allowHint,
+                onClick = onAllow,
+                modifier = Modifier.glassPanel(LocalTempoColors.current, last = contactHits.isEmpty()),
+            )
         }
     }
-    items(contactHits, key = { "contact:${it.contactId}" }) { contact ->
+    itemsIndexed(contactHits, key = { _, it -> "contact:${it.contactId}" }) { index, contact ->
         ContactHitRow(
             contact = contact,
             callLabel = callLabel,
@@ -529,6 +621,11 @@ private fun LazyListScope.peopleBlock(
             onCall = onCall,
             onMessage = onMessage,
             onWhatsApp = onWhatsApp,
+            modifier = Modifier.glassPanel(
+                LocalTempoColors.current,
+                first = index == 0 && !showAllow,
+                last = index == contactHits.lastIndex,
+            ),
         )
     }
 }
@@ -549,8 +646,18 @@ private fun LazyListScope.handOffBlock(
                 .semantics { heading() },
         )
     }
-    items(kinds, key = { "handoff:${it.name}" }) { kind ->
-        HandOffRow(kind = kind, query = query, strings = strings, onClick = { onOpen(kind) })
+    itemsIndexed(kinds, key = { _, it -> "handoff:${it.name}" }) { index, kind ->
+        HandOffRow(
+            kind = kind,
+            query = query,
+            strings = strings,
+            onClick = { onOpen(kind) },
+            modifier = Modifier.glassPanel(
+                LocalTempoColors.current,
+                first = index == 0,
+                last = index == kinds.lastIndex,
+            ),
+        )
     }
 }
 
@@ -560,11 +667,12 @@ private fun HandOffRow(
     query: String,
     strings: SearchStrings,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = LocalTempoColors.current
     val copy = handOffCopy(kind, query, strings)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .pressable(
                 shape = TempoShapes.Row,
@@ -612,10 +720,10 @@ private fun handOffCopy(kind: HandOffKind, query: String, strings: SearchStrings
 }
 
 @Composable
-private fun ContactsAllowRow(label: String, hint: String, onClick: () -> Unit) {
+private fun ContactsAllowRow(label: String, hint: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalTempoColors.current
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .pressable(
                 shape = TempoShapes.Row,
@@ -651,10 +759,11 @@ private fun ContactHitRow(
     onCall: (String) -> Unit,
     onMessage: (String) -> Unit,
     onWhatsApp: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = LocalTempoColors.current
     val first = contact.phone
-    Column(Modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -727,21 +836,35 @@ private fun LazyListScope.spotifyBlock(
                 .semantics { heading() },
         )
     }
-    items(hits, key = { "spotify:${it.title}\u0000${it.artist}" }) { hit ->
-        SpotifyHitRow(hit = hit, onClick = { onHit(hit) })
+    itemsIndexed(hits, key = { _, it -> "spotify:${it.title}\u0000${it.artist}" }) { index, hit ->
+        SpotifyHitRow(
+            hit = hit,
+            onClick = { onHit(hit) },
+            modifier = Modifier.glassPanel(
+                LocalTempoColors.current,
+                first = index == 0,
+                last = false,
+                ruleInset = 12.dp,
+            ),
+        )
     }
     item(key = "spotify:open") {
-        Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .glassPanel(LocalTempoColors.current, first = hits.isEmpty(), ruleInset = 12.dp)
+                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
+        ) {
             ContactActionChip(label = openLabel, onClick = onOpen)
         }
     }
 }
 
 @Composable
-private fun SpotifyHitRow(hit: SpotifyHit, onClick: () -> Unit) {
+private fun SpotifyHitRow(hit: SpotifyHit, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalTempoColors.current
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .pressable(
                 shape = TempoShapes.Row,
@@ -764,14 +887,14 @@ private fun SpotifyHitRow(hit: SpotifyHit, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CalendarHitRow(event: CalendarEvent, onClick: () -> Unit) {
+private fun CalendarHitRow(event: CalendarEvent, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalTempoColors.current
     val s = LocalStrings.current
     val title = event.displayTitle(s)
     val whenText = s.fmt.monthDay(event.startDateTime())
     val subtitle = listOfNotNull(whenText, event.location?.takeIf { it.isNotBlank() }).joinToString(" · ")
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .pressable(
                 shape = TempoShapes.Row,
