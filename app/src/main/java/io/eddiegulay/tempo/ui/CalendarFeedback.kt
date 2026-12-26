@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import io.eddiegulay.tempo.data.TempoFault
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.i18n.StringsJa
+import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
@@ -268,10 +268,8 @@ fun EventConfirmDialog(pending: PendingWrite, onConfirm: () -> Unit, onDismiss: 
         is PendingWrite.Delete -> eventSummary(pending.event, s)
     }
 
-    AlertDialog(
+    TempoDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.bgSolid,
-        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = copy.heading,

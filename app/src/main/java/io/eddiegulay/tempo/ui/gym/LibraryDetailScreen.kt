@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -77,6 +76,7 @@ import io.eddiegulay.tempo.gym.stepFor
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.glass.glassPanel
 import io.eddiegulay.tempo.ui.theme.Gothic
@@ -1395,10 +1395,8 @@ private fun DetailDeleteDialog(
     val cancelFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { cancelFocus.requestFocus() } }
 
-    AlertDialog(
+    TempoDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.bgSolid,
-        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = state.title,

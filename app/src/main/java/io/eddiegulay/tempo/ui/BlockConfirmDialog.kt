@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.eddiegulay.tempo.data.BlockadeRepository
 import io.eddiegulay.tempo.i18n.LocalStrings
+import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.theme.InkPressIndication
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -47,10 +47,8 @@ fun BlockConfirmDialog(
     var accepted by remember { mutableStateOf(false) }
     val days = BlockadeRepository.BLOCK_DAYS
 
-    AlertDialog(
+    TempoDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.bgSolid,
-        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = s.block.confirmHeading(days),

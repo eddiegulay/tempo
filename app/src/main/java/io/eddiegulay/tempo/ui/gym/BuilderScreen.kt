@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -116,6 +115,7 @@ import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
 import io.eddiegulay.tempo.ui.TempoValueWheel
+import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
@@ -1739,10 +1739,8 @@ private fun BuilderLoadingState() {
 private fun DiscardDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val c = LocalTempoColors.current
     val s = LocalStrings.current
-    AlertDialog(
+    TempoDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.bgSolid,
-        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = s.gymBuilder.discardTitle,

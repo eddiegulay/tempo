@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,6 +64,7 @@ import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.glass.cardFill
 import io.eddiegulay.tempo.ui.rememberMinuteTime
 import io.eddiegulay.tempo.ui.theme.Gothic
@@ -801,10 +801,8 @@ private fun RoutineMenu(
 ) {
     val c = LocalTempoColors.current
     val s = LocalStrings.current
-    AlertDialog(
+    TempoDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.bgSolid,
-        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = card.displayName(s),
@@ -874,10 +872,8 @@ private fun DeleteRoutineDialog(
     // looking at. Nothing here is written back, so resolving it is safe (§L10's read-side rule).
     val name = card.displayName(s)
     val copy = remember(name, timesDone, s) { deleteRoutineCopy(name, timesDone, s) }
-    AlertDialog(
+    TempoDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.bgSolid,
-        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = copy.title,

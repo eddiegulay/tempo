@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,6 +47,7 @@ import io.eddiegulay.tempo.i18n.Strings
 import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
+import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -427,10 +427,8 @@ fun SessionDetailScreen(
 
     if (confirmingDelete && sessionId != null) {
         val copy = sessionDeleteCopy(s)
-        AlertDialog(
+        TempoDialog(
             onDismissRequest = { confirmingDelete = false },
-            containerColor = c.bgSolid,
-            shape = TempoShapes.Sheet,
             title = {
                 Text(copy.title, style = TextStyle(fontFamily = Mincho, fontSize = 22.sp, color = c.ink))
             },

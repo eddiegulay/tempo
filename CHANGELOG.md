@@ -16,6 +16,11 @@ All notable changes to this project are documented here. The format is based on
   wherever small text stays readable.
 - **Training in glass.** In Material Glass the three tabs float over the page and lists run beneath them,
   and a routine's Start button is tinted red.
+- **Frosted dialogs.** In Material Glass, dialogs blur the page behind them on Android 12 and up. Where
+  Android has window blur off, they stay solid.
+
+### Fixed
+- **Home's small time line no longer runs into the 静 seal.**
 
 ## [0.9.0] - 2026-12-26
 

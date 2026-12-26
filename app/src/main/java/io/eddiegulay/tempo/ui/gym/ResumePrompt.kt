@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import io.eddiegulay.tempo.gym.GymViewModel
 import io.eddiegulay.tempo.gym.ResumePromptState
 import io.eddiegulay.tempo.i18n.LocalStrings
 import io.eddiegulay.tempo.ui.FaultStrip
+import io.eddiegulay.tempo.ui.glass.TempoDialog
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -200,7 +200,7 @@ fun ResumePrompt(
         resumePromptCopy(state.session, nowWallMs, s)
     }
 
-    AlertDialog(
+    TempoDialog(
         onDismissRequest = {
             when {
                 // A write is in flight: the dialog stays put until it lands, in either direction.
@@ -211,8 +211,6 @@ fun ResumePrompt(
                 else -> onDismiss()
             }
         },
-        containerColor = c.bgSolid,
-        shape = TempoShapes.Sheet,
         title = {
             Text(
                 text = copy.title,
