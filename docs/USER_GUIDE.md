@@ -213,12 +213,17 @@ When there's nothing to show, the screen reads `通知はありません` ("ther
 
 ## 6. Themes
 
-Tempo ships with two palettes, toggled by the **sun/moon icon** in the dock (the fourth icon):
+Tempo has two styles, chosen from the **drop icon** in the Search header:
 
-- **Paper** — a warm washi-cream radial wash with sumi-ink text, a vermillion accent, and a faint
-  paper-grain texture. The default.
-- **AMOLED** — true black (great for OLED screens and battery), warm off-white text, and a slightly
-  brighter vermillion. No grain.
+- **Washi**: painted paper with a faint grain. The default.
+- **Material Glass**: your own system wallpaper, under a veil that is thin on Home and heavier behind
+  lists. Change the wallpaper in Android's settings, not in Tempo. A cold start may show plain colour
+  for a moment first.
+
+Each style has a light and a dark side, switched by the **sun/moon icon** beside it:
+
+- **Paper**: warm washi cream with sumi-ink text and a vermillion accent.
+- **Sumi**: warm charcoal with off-white text and a slightly brighter vermillion.
 
 Tap the toggle to switch instantly. Your choice is **saved** and restored next time you open Tempo.
 The system status-bar and navigation-bar icons automatically flip light/dark to stay legible against
@@ -231,7 +236,8 @@ the active theme.
 | Action | Result |
 |--------|--------|
 | Tap dock Home / Search / Bell | Switch to that screen |
-| Tap dock sun/moon | Toggle Paper ⇄ AMOLED theme |
+| Tap sun/moon in Search | Toggle Paper ⇄ Sumi |
+| Tap the drop in Search | Choose Washi or Material Glass |
 | Back (from a sub-screen) | Return to Home |
 | Device Home button | Return to a clean Home screen |
 | Type in Search | Live-filter apps and people, show a few Spotify titles, and offer hand-offs when useful |
@@ -270,7 +276,7 @@ the pill turns faint grey.
 Go to **Settings → Apps → Default apps → Home app** and pick a different launcher.
 
 **Where are the settings?**
-There aren't any, by design — the only preference is the theme toggle in the dock. Tempo's whole
+There is no settings page, by design. Theme, style and language live in the Search header. Tempo's whole
 premise is to stay out of your way.
 
 ---

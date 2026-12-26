@@ -71,6 +71,9 @@ object StringsEn : Strings {
         override val hiddenApps = "Hidden apps"
         override val toLightTheme = "Switch to light theme"
         override val toDarkTheme = "Switch to dark theme"
+        override val style = "Style"
+        override val styleWashi = "Washi"
+        override val styleGlass = "Material Glass"
         override val language = "Language"
 
         override val launch = "Launch"

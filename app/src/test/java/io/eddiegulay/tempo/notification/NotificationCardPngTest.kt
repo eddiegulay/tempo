@@ -1,5 +1,7 @@
 package io.eddiegulay.tempo.notification
 
+import io.eddiegulay.tempo.ui.theme.GlassPaperColors
+import io.eddiegulay.tempo.ui.theme.GlassSumiColors
 import io.eddiegulay.tempo.ui.theme.PaperColors
 import io.eddiegulay.tempo.ui.theme.SumiColors
 import org.junit.Assert.assertEquals
@@ -13,9 +15,11 @@ import org.junit.Test
 class NotificationCardPngTest {
 
     @Test
-    fun `opaque card fill is locked at alpha 1 on both palettes`() {
+    fun `opaque card fill is locked at alpha 1 on every palette`() {
         assertEquals(1f, PaperColors.opaqueCardFill().alpha)
         assertEquals(1f, SumiColors.opaqueCardFill().alpha)
+        assertEquals(1f, GlassPaperColors.opaqueCardFill().alpha)
+        assertEquals(1f, GlassSumiColors.opaqueCardFill().alpha)
     }
 
     @Test

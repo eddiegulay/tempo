@@ -63,6 +63,12 @@ object TempoIcons {
     )
     val Moon = listOf("M20 13.5A8 8 0 1 1 10.5 4a6.2 6.2 0 0 0 9.5 9.5z")
 
+    // Style picker: a drop with light caught in it.
+    val Drop = listOf(
+        "M12 3.5c3.8 4.3 5.8 7.2 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-3 2-5.9 5.8-10.2z",
+        "M9.2 14.2a2.9 2.9 0 0 0 2.6 2.7",
+    )
+
     /**
      * 鍛錬. A dumbbell in three strokes — two weights and the bar between them.
      *

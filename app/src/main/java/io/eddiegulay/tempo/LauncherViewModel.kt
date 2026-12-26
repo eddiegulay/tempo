@@ -20,6 +20,7 @@ import io.eddiegulay.tempo.contacts.hasContactsAccess
 import io.eddiegulay.tempo.data.AppInfo
 import io.eddiegulay.tempo.data.AppRepository
 import io.eddiegulay.tempo.data.BlockadeRepository
+import io.eddiegulay.tempo.data.TempoStyle
 import io.eddiegulay.tempo.data.TempoTheme
 import io.eddiegulay.tempo.data.ThemeRepository
 import io.eddiegulay.tempo.i18n.Lang
@@ -100,6 +101,9 @@ class LauncherViewModel(
 
     val theme: StateFlow<TempoTheme> = themeRepository.theme
         .stateIn(viewModelScope, SharingStarted.Eagerly, initialSettings.theme)
+
+    val style: StateFlow<TempoStyle> = themeRepository.style
+        .stateIn(viewModelScope, SharingStarted.Eagerly, initialSettings.style)
 
     /**
      * The UI language, seeded from the same synchronous read as [theme] and for the same reason: it
@@ -325,6 +329,10 @@ class LauncherViewModel(
             val next = if (theme.value == TempoTheme.Sumi) TempoTheme.Paper else TempoTheme.Sumi
             themeRepository.setTheme(next)
         }
+    }
+
+    fun setStyle(next: TempoStyle) {
+        viewModelScope.launch { themeRepository.setStyle(next) }
     }
 
     /**

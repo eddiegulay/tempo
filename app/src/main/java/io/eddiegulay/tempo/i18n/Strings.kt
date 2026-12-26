@@ -140,6 +140,9 @@ interface SearchStrings {
     val hiddenApps: String
     val toLightTheme: String
     val toDarkTheme: String
+    val style: String
+    val styleWashi: String
+    val styleGlass: String
     val language: String
 
     /** Row actions: the tap target and the long-press menu, both announced only to TalkBack. */

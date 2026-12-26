@@ -1,7 +1,17 @@
 package io.eddiegulay.tempo.ui
 
+import android.app.WallpaperManager
 import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -9,6 +19,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import io.eddiegulay.tempo.ui.theme.TempoColors
 import java.util.Random
 
@@ -60,6 +71,35 @@ fun Modifier.tempoBackground(colors: TempoColors): Modifier = drawWithCache {
     }
 }
 
+/** The MaterialGlass page: a veil over the system wallpaper. [alpha] is read at draw time. */
+fun Modifier.wallpaperVeil(colors: TempoColors, alpha: () -> Float): Modifier =
+    drawBehind { drawRect(colors.bgSolid, alpha = alpha()) }
+
+/**
+ * The wallpaper's representative colours, empty when the system does not know them. Only these are
+ * readable: the wallpaper's pixels need all-files access from Android 13.
+ */
+@Composable
+fun rememberWallpaperColors(): List<Color> {
+    val context = LocalContext.current
+    val manager = remember(context) { WallpaperManager.getInstance(context) }
+    var colors by remember(manager) { mutableStateOf(manager.homeColors()) }
+    DisposableEffect(manager) {
+        val listener = WallpaperManager.OnColorsChangedListener { _, which ->
+            if (which and WallpaperManager.FLAG_SYSTEM != 0) colors = manager.homeColors()
+        }
+        manager.addOnColorsChangedListener(listener, Handler(Looper.getMainLooper()))
+        onDispose { manager.removeOnColorsChangedListener(listener) }
+    }
+    return colors
+}
+
+private fun WallpaperManager.homeColors(): List<Color> {
+    val found = getWallpaperColors(WallpaperManager.FLAG_SYSTEM) ?: return emptyList()
+    return listOfNotNull(found.primaryColor, found.secondaryColor, found.tertiaryColor)
+        .map { Color(it.toArgb()) }
+}
+
 /**
  * Frosted "wet wrinkled paper" fill for the floating dock when it overlays a sub-screen. The capsule
  * turns into a heavy-but-translucent paper panel: the list behind reads through, muted and diffused;
@@ -81,6 +121,8 @@ fun Modifier.wetPaper(colors: TempoColors): Modifier = drawWithCache {
     onDrawBehind {
         drawRect(base)
         drawRect(sheen)
+
+        if (colors.grainOpacity == 0f) return@onDrawBehind
 
         // Wrinkle creases: the grain tile multiplied a touch heavier than the backdrop's.
         val tw = grain.width.toFloat()

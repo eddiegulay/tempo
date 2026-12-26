@@ -3,6 +3,10 @@ package io.eddiegulay.tempo.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
+import io.eddiegulay.tempo.data.TempoStyle
+import io.eddiegulay.tempo.data.TempoTheme
 
 /**
  * The two Tempo palettes.
@@ -29,6 +33,8 @@ data class TempoColors(
     val enso: Color,
     /** Grain overlay opacity; 0 disables the noise pass (AMOLED). */
     val grainOpacity: Float,
+    /** The page is the user's wallpaper under a veil of [bgSolid], not a painted ground. */
+    val overWallpaper: Boolean = false,
 )
 
 private val PaperInk = Color(0xFF2B2B2B)
@@ -66,5 +72,60 @@ val SumiColors = TempoColors(
     enso = SumiInk.copy(alpha = 0.07f),
     grainOpacity = 0.05f,
 )
+
+/**
+ * MaterialGlass. [TempoColors.bgSolid] stays opaque because dialogs and exported cards fill with it;
+ * only the page itself is see-through. The soft inks are heavier than washi's because the ground
+ * under the veil can be any colour, black and white included.
+ */
+val GlassPaperColors = PaperColors.copy(
+    inkSoft = PaperInk.copy(alpha = 0.80f),
+    inkFaint = PaperInk.copy(alpha = 0.66f),
+    hair = PaperInk.copy(alpha = 0.16f),
+    grainOpacity = 0f,
+    overWallpaper = true,
+)
+
+val GlassSumiColors = SumiColors.copy(
+    inkSoft = SumiInk.copy(alpha = 0.78f),
+    inkFaint = SumiInk.copy(alpha = 0.58f),
+    hair = SumiInk.copy(alpha = 0.20f),
+    grainOpacity = 0f,
+    overWallpaper = true,
+)
+
+fun tempoColors(style: TempoStyle, theme: TempoTheme): TempoColors = when (style) {
+    TempoStyle.Washi -> if (theme == TempoTheme.Sumi) SumiColors else PaperColors
+    TempoStyle.MaterialGlass -> if (theme == TempoTheme.Sumi) GlassSumiColors else GlassPaperColors
+}
+
+/** Veil over the wallpaper on every page that carries lists or small text. */
+const val PageVeil = 0.80f
+
+private const val HomeVeilMin = 0.30f
+
+/**
+ * The thinnest veil that keeps Home's small text at 4.5:1 over every one of [wallpaper]'s
+ * colours, since text can land on any of them. An unknown wallpaper gets the full [PageVeil].
+ */
+fun homeVeil(colors: TempoColors, wallpaper: List<Color>): Float {
+    if (wallpaper.isEmpty()) return PageVeil
+    var veil = HomeVeilMin
+    while (veil < PageVeil) {
+        val readable = wallpaper.all { behind ->
+            val ground = colors.bgSolid.copy(alpha = veil).compositeOver(behind)
+            contrastRatio(colors.inkSoft.compositeOver(ground), ground) >= 4.5f
+        }
+        if (readable) return veil
+        veil += 0.02f
+    }
+    return PageVeil
+}
+
+private fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
+}
 
 val LocalTempoColors = staticCompositionLocalOf { PaperColors }

@@ -54,6 +54,9 @@ object StringsJa : Strings {
         override val hiddenApps = "非表示アプリ"
         override val toLightTheme = "ライトテーマに切り替え"
         override val toDarkTheme = "ダークテーマに切り替え"
+        override val style = "スタイル"
+        override val styleWashi = "和紙"
+        override val styleGlass = "硝子"
         override val language = "言語"
 
         override val launch = "起動"

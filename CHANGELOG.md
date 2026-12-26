@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- **Material Glass (硝子).** A second style beside washi, chosen from the drop icon in the Search
+  header. Your system wallpaper shows behind Tempo, under a veil that is thin on Home and heavier
+  behind lists. It has a light and a dark side, and washi stays the default. The workout player keeps
+  its solid ground.
+
 ## [0.8.0] - 2026-12-01
 
 ### Added

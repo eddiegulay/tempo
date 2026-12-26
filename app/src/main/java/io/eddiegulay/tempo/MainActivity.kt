@@ -2,9 +2,13 @@ package io.eddiegulay.tempo
 
 import android.app.role.RoleManager
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.provider.Settings
+import android.view.WindowManager
+import io.eddiegulay.tempo.data.TempoStyle
 import io.eddiegulay.tempo.data.TempoTheme
 import io.eddiegulay.tempo.gym.GymViewModel
 import io.eddiegulay.tempo.gym.GymViewModelFactory
@@ -15,8 +19,11 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.lifecycleScope
 import io.eddiegulay.tempo.ui.Screen
 import io.eddiegulay.tempo.ui.TempoApp
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 /**
  * The launcher's only Activity. Registered as a HOME activity, it draws edge-to-edge behind the
@@ -51,8 +58,12 @@ class MainActivity : ComponentActivity() {
         // Paint the window in the *persisted* in-app theme before Compose's first frame. The XML
         // windowBackground only tracks the system day/night setting, so a user whose chosen theme
         // differs from the system would otherwise see a flash of the wrong colour on every launch.
-        val isDark = viewModel.theme.value == TempoTheme.Sumi
-        window.setBackgroundDrawable(ColorDrawable(if (isDark) WINDOW_SUMI else WINDOW_PAPER))
+        applyWindowGround(viewModel.theme.value, viewModel.style.value)
+        lifecycleScope.launch {
+            combine(viewModel.theme, viewModel.style, ::Pair).collect { (theme, style) ->
+                applyWindowGround(theme, style)
+            }
+        }
 
         roleRequestLauncher = registerForActivityResult(
             ActivityResultContracts.StartActivityForResult(),
@@ -90,6 +101,23 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Default-home status can change in Settings while we're away.
         refreshDefaultLauncherState()
+    }
+
+    /** MaterialGlass leaves the window clear so the system draws the user's wallpaper behind it. */
+    private fun applyWindowGround(theme: TempoTheme, style: TempoStyle) {
+        val fill = when {
+            style == TempoStyle.MaterialGlass -> Color.TRANSPARENT
+            theme == TempoTheme.Sumi -> WINDOW_SUMI
+            else -> WINDOW_PAPER
+        }
+        window.setBackgroundDrawable(ColorDrawable(fill))
+        // Without an alpha channel the surface is never cleared: no wallpaper, and old frames ghost.
+        window.setFormat(if (style == TempoStyle.MaterialGlass) PixelFormat.TRANSLUCENT else PixelFormat.OPAQUE)
+        if (style == TempoStyle.MaterialGlass) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        }
     }
 
     private fun refreshDefaultLauncherState() {

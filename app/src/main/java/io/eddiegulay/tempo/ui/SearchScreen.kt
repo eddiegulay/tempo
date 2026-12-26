@@ -109,6 +109,8 @@ fun SearchScreen(
     // Local, not hoisted: the picker is a transient sheet over this page and nothing outside Search
     // needs to know it is open. Same treatment the app-info menu below already gets.
     var showLanguage by remember { mutableStateOf(false) }
+    var showStyle by remember { mutableStateOf(false) }
+    val style by viewModel.style.collectAsStateWithLifecycle()
     val apps by viewModel.visibleApps.collectAsStateWithLifecycle()
     val inventory by viewModel.apps.collectAsStateWithLifecycle()
     val blockade by viewModel.blockade.collectAsStateWithLifecycle()
@@ -220,6 +222,11 @@ fun SearchScreen(
                         paths = if (isDark) TempoIcons.Sun else TempoIcons.Moon,
                         contentDescription = if (isDark) s.search.toLightTheme else s.search.toDarkTheme,
                         onClick = onToggleTheme,
+                    )
+                    HeaderIconButton(
+                        paths = TempoIcons.Drop,
+                        contentDescription = s.search.style,
+                        onClick = { showStyle = true },
                     )
                     HeaderIconButton(
                         paths = TempoIcons.Globe,
@@ -375,6 +382,17 @@ fun SearchScreen(
                 showLanguage = false
             },
             onDismiss = { showLanguage = false },
+        )
+    }
+
+    if (showStyle) {
+        StyleDialog(
+            current = style,
+            onChoose = {
+                viewModel.setStyle(it)
+                showStyle = false
+            },
+            onDismiss = { showStyle = false },
         )
     }
 }

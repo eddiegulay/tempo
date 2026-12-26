@@ -24,6 +24,27 @@ class TempoColorsTest {
         assertContrast(SumiColors.inkSoft, SumiColors.bgSolid, 4.5)
         assertContrast(SumiColors.inkFaint, SumiColors.bgSolid, 3.0)
     }
+
+    @Test
+    fun `glass ink roles clear their floors over black and white wallpapers`() {
+        for (colors in listOf(GlassPaperColors, GlassSumiColors)) {
+            for (wallpaper in listOf(Color.Black, Color.White)) {
+                val ground = flatten(colors.bgSolid.copy(alpha = PageVeil), wallpaper)
+                assertContrast(colors.ink, ground, 7.0)
+                assertContrast(colors.inkSoft, ground, 4.5)
+                assertContrast(colors.inkFaint, ground, 3.0)
+            }
+        }
+    }
+
+    @Test
+    fun `home veil thins over a friendly wallpaper and thickens over a hostile one`() {
+        assertTrue(homeVeil(GlassSumiColors, listOf(Color.Black)) < 0.35f)
+        for ((colors, hostile) in listOf(GlassPaperColors to Color.Black, GlassSumiColors to Color.White)) {
+            val veil = homeVeil(colors, listOf(Color.Gray, hostile))
+            assertContrast(colors.inkSoft, flatten(colors.bgSolid.copy(alpha = veil), hostile), 4.4)
+        }
+    }
 }
 
 private fun assertContrast(ink: Color, ground: Color, floor: Double) {

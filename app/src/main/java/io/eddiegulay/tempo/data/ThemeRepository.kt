@@ -20,9 +20,13 @@ import kotlinx.coroutines.runBlocking
 /** The two visual modes Tempo supports: light washi (Paper) and dark washi (Sumi). */
 enum class TempoTheme { Paper, Sumi }
 
+/** What the page is made of. Independent of [TempoTheme]: each style has a light and a dark side. */
+enum class TempoStyle { Washi, MaterialGlass }
+
 /** Stored settings read synchronously for the very first frame, before Compose draws. */
 data class InitialSettings(
     val theme: TempoTheme,
+    val style: TempoStyle,
     val onboardingComplete: Boolean,
     val lang: Lang,
 )
@@ -43,11 +47,16 @@ private val Context.tempoDataStore: DataStore<Preferences> by preferencesDataSto
 class ThemeRepository(private val context: Context) {
 
     private val themeKey = stringPreferencesKey("theme")
+    private val styleKey = stringPreferencesKey("style")
     private val onboardingKey = booleanPreferencesKey("onboarding_complete")
     private val languageKey = stringPreferencesKey("language")
 
     val theme: Flow<TempoTheme> = context.tempoDataStore.data.map { prefs ->
         prefs[themeKey].toTheme()
+    }
+
+    val style: Flow<TempoStyle> = context.tempoDataStore.data.map { prefs ->
+        prefs[styleKey].toStyle()
     }
 
     /**
@@ -99,6 +108,7 @@ class ThemeRepository(private val context: Context) {
         val prefs = context.tempoDataStore.data.first()
         InitialSettings(
             theme = prefs[themeKey].toTheme(),
+            style = prefs[styleKey].toStyle(),
             onboardingComplete = prefs[onboardingKey] ?: false,
             lang = prefs.toLang(),
         )
@@ -111,6 +121,12 @@ class ThemeRepository(private val context: Context) {
     suspend fun setTheme(theme: TempoTheme) {
         context.tempoDataStore.edit { prefs ->
             prefs[themeKey] = if (theme == TempoTheme.Sumi) VALUE_SUMI else VALUE_PAPER
+        }
+    }
+
+    suspend fun setStyle(style: TempoStyle) {
+        context.tempoDataStore.edit { prefs ->
+            prefs[styleKey] = if (style == TempoStyle.MaterialGlass) VALUE_GLASS else VALUE_WASHI
         }
     }
 
@@ -128,6 +144,10 @@ class ThemeRepository(private val context: Context) {
     // keep their dark choice across the rename.
     private fun String?.toTheme(): TempoTheme =
         if (this == VALUE_SUMI || this == VALUE_LEGACY_DARK) TempoTheme.Sumi else TempoTheme.Paper
+
+    // Absent reads as Washi, so an upgrade never changes what an existing install looks like.
+    private fun String?.toStyle(): TempoStyle =
+        if (this == VALUE_GLASS) TempoStyle.MaterialGlass else TempoStyle.Washi
 
     /**
      * Resolve the language, disambiguating an absent key by whether this is a returning install
@@ -169,6 +189,8 @@ class ThemeRepository(private val context: Context) {
         const val VALUE_PAPER = "paper"
         const val VALUE_SUMI = "sumi"
         const val VALUE_LEGACY_DARK = "amoled"
+        const val VALUE_WASHI = "washi"
+        const val VALUE_GLASS = "material_glass"
         val areaApps = booleanPreferencesKey("search_area_apps")
         val areaPhone = booleanPreferencesKey("search_area_phone")
         val areaContacts = booleanPreferencesKey("search_area_contacts")

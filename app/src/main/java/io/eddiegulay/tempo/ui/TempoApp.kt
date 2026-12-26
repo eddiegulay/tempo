@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,8 +48,9 @@ import io.eddiegulay.tempo.ui.theme.EnType
 import io.eddiegulay.tempo.ui.theme.JaType
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.LocalTempoType
-import io.eddiegulay.tempo.ui.theme.PaperColors
-import io.eddiegulay.tempo.ui.theme.SumiColors
+import io.eddiegulay.tempo.ui.theme.PageVeil
+import io.eddiegulay.tempo.ui.theme.homeVeil
+import io.eddiegulay.tempo.ui.theme.tempoColors
 
 /**
  * The navigable layers of the launcher. Filter is the hidden-apps page, reached from Search; Focus
@@ -97,7 +99,8 @@ fun TempoApp(
     }
 
     val isDark = theme == TempoTheme.Sumi
-    val colors = if (isDark) SumiColors else PaperColors
+    val style by viewModel.style.collectAsStateWithLifecycle()
+    val colors = tempoColors(style, theme)
 
     // Home's corner shows the next event, so calendar access has to be known before the Calendar page
     // is ever opened — and it can be revoked in Settings while the launcher is alive.
@@ -180,7 +183,19 @@ fun TempoApp(
         // serves Paper and Sumi alike and a theme switch invalidates nothing.
         LocalIndication provides InkPress.Default,
     ) {
-        Box(Modifier.fillMaxSize().tempoBackground(colors)) {
+        val ground = if (colors.overWallpaper) {
+            val wallpaper = rememberWallpaperColors()
+            val onHome = layer == Layer.Launcher && screen == Screen.Home
+            val veil = animateFloatAsState(
+                targetValue = if (onHome) homeVeil(colors, wallpaper) else PageVeil,
+                animationSpec = tween(300, easing = LinearOutSlowInEasing),
+                label = "veil",
+            )
+            Modifier.wallpaperVeil(colors) { veil.value }
+        } else {
+            Modifier.tempoBackground(colors)
+        }
+        Box(Modifier.fillMaxSize().then(ground)) {
             when (layer) {
                 Layer.Onboarding -> OnboardingScreen(
                     isDefaultLauncher = isDefaultLauncher,
@@ -274,8 +289,8 @@ fun TempoApp(
                             onRequestDefault = onRequestDefault,
                             modifier = Modifier.align(Alignment.BottomCenter),
                             // Over a sub-screen the dock becomes frosted "wet paper"; over Home it stays
-                            // a faint pill on the wallpaper.
-                            frosted = screen != Screen.Home,
+                            // a faint pill on the washi. A real wallpaper always needs the body.
+                            frosted = screen != Screen.Home || colors.overWallpaper,
                         )
                     }
                     // Above the dock on purpose: a share lift that lives inside NotificationsScreen

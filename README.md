@@ -79,6 +79,9 @@ to leave it *for*: 集中 (a clock and nothing else) and 鍛錬 (a workout timer
   on your phone — is not consent if you cannot read it. Choose on that first screen, or later from
   the Search header. Japanese is unchanged: every Japanese string is the one that shipped before.
 - **Paper / Sumi themes**: a one-tap toggle between washi cream and warm charcoal, persisted.
+- **Washi or Material Glass**: washi is the painted paper. Material Glass shows your own system
+  wallpaper behind Tempo under a veil that thickens only as far as the text needs. Both have a light
+  and a dark side.
 - **Ink, not ripples**: everything you press settles into the shape of the control it belongs to, in
   the theme's own ink, and fades out more slowly than it comes in. Material's default draws a grey
   rectangle from a colour scheme this app never sets.
@@ -90,7 +93,7 @@ to leave it *for*: 集中 (a clock and nothing else) and 鍛錬 (a workout timer
 
 Tempo has three main screens plus two full-screen modes, reached from the floating dock pill at the
 bottom of every screen. There is no settings page, no widgets, no folders. That's the point — the
-handful of choices there are (theme, language) live in the Search header.
+handful of choices there are (theme, style, language) live in the Search header.
 
 - **Set it as your home app.** Press Home and pick **Tempo**, or long-press the dock pill (it glows
   vermillion until Tempo is your default) to jump to the system picker.
@@ -112,6 +115,7 @@ handful of choices there are (theme, language) live in the Search header.
   restates what it is about to do and waits to be told yes.
 - **集中 / 鍛錬**: long-press the Home clock to choose a mode, or tap the dumbbell in the dock to go
   straight to 鍛錬. Both take the whole window; Back leaves them.
+- **Style**: tap the drop icon in the **Search header** to choose **Washi** or **Material Glass**.
 - **Theme**: tap the sun/moon icon in the **Search header** to toggle **Paper ⇄ Sumi**; your
   choice is saved.
 - **Language**: tap the globe in the **Search header** and pick 日本語 or English. It is a picker

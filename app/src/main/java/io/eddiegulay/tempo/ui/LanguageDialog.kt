@@ -59,7 +59,7 @@ fun LanguageDialog(
         shape = TempoShapes.Sheet,
         text = {
             Column {
-                LanguageRow(
+                ChoiceRow(
                     // Endonyms, deliberately. See the KDoc above.
                     name = "日本語",
                     selected = current == Lang.Ja,
@@ -71,7 +71,7 @@ fun LanguageDialog(
                         .height(1.dp)
                         .background(c.hair),
                 )
-                LanguageRow(
+                ChoiceRow(
                     name = "English",
                     selected = current == Lang.En,
                     onClick = { onChoose(Lang.En) },
@@ -91,7 +91,7 @@ fun LanguageDialog(
 }
 
 /**
- * One language and whether it is the active one.
+ * One choice and whether it is the active one. Shared with [StyleDialog].
  *
  * The check mark is stripped from the semantics tree because the row already announces its selected
  * state through [Role.RadioButton] — read aloud, a `✓` after "English, selected" is the same fact
@@ -99,7 +99,7 @@ fun LanguageDialog(
  * "double tap to English" says what happens, where "activate" does not.
  */
 @Composable
-private fun LanguageRow(
+internal fun ChoiceRow(
     name: String,
     selected: Boolean,
     onClick: () -> Unit,
