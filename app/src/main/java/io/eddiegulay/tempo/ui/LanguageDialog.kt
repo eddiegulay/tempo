@@ -91,7 +91,7 @@ fun LanguageDialog(
 }
 
 /**
- * One choice and whether it is the active one. Shared with [StyleDialog].
+ * One choice and whether it is the active one. Shared with [AppearanceDialog].
  *
  * The check mark is stripped from the semantics tree because the row already announces its selected
  * state through [Role.RadioButton] — read aloud, a `✓` after "English, selected" is the same fact

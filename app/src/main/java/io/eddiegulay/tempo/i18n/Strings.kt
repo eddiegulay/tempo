@@ -138,9 +138,11 @@ interface SearchStrings {
     val loading: String
 
     val hiddenApps: String
-    val toLightTheme: String
-    val toDarkTheme: String
-    val style: String
+    val more: String
+    val appearance: String
+    val light: String
+    val dark: String
+    val close: String
     val styleWashi: String
     val styleGlass: String
     val language: String

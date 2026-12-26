@@ -26,8 +26,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -80,6 +78,8 @@ import io.eddiegulay.tempo.search.matchCalendarFields
 import io.eddiegulay.tempo.search.shouldOfferSpotify
 import io.eddiegulay.tempo.search.songTitle
 import io.eddiegulay.tempo.search.visibleHandOffs
+import io.eddiegulay.tempo.ui.glass.MenuEntry
+import io.eddiegulay.tempo.ui.glass.TempoMenu
 import io.eddiegulay.tempo.ui.glass.floatingGlass
 import io.eddiegulay.tempo.ui.glass.glassPanel
 import io.eddiegulay.tempo.ui.glass.glassSource
@@ -122,7 +122,8 @@ fun SearchScreen(
     // Local, not hoisted: the picker is a transient sheet over this page and nothing outside Search
     // needs to know it is open. Same treatment the app-info menu below already gets.
     var showLanguage by remember { mutableStateOf(false) }
-    var showStyle by remember { mutableStateOf(false) }
+    var showAppearance by remember { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
     val style by viewModel.style.collectAsStateWithLifecycle()
     val apps by viewModel.visibleApps.collectAsStateWithLifecycle()
     val inventory by viewModel.apps.collectAsStateWithLifecycle()
@@ -216,26 +217,24 @@ fun SearchScreen(
     }
 
     val actions: @Composable () -> Unit = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Box {
             HeaderIconButton(
-                paths = TempoIcons.EyeOff,
-                contentDescription = s.search.hiddenApps,
-                onClick = onOpenFilter,
+                paths = TempoIcons.Kebab,
+                contentDescription = s.search.more,
+                onClick = {
+                    keyboard?.hide()
+                    showMore = true
+                },
             )
-            HeaderIconButton(
-                paths = if (isDark) TempoIcons.Sun else TempoIcons.Moon,
-                contentDescription = if (isDark) s.search.toLightTheme else s.search.toDarkTheme,
-                onClick = onToggleTheme,
-            )
-            HeaderIconButton(
-                paths = TempoIcons.Drop,
-                contentDescription = s.search.style,
-                onClick = { showStyle = true },
-            )
-            HeaderIconButton(
-                paths = TempoIcons.Globe,
-                contentDescription = s.search.language,
-                onClick = { showLanguage = true },
+            TempoMenu(
+                expanded = showMore,
+                onDismiss = { showMore = false },
+                entries = listOf(
+                    MenuEntry(s.search.appearance) { showAppearance = true },
+                    MenuEntry(s.search.language) { showLanguage = true },
+                    MenuEntry(s.search.hiddenApps, onOpenFilter),
+                ),
+                alignEnd = true,
             )
         }
     }
@@ -436,14 +435,13 @@ fun SearchScreen(
         )
     }
 
-    if (showStyle) {
-        StyleDialog(
-            current = style,
-            onChoose = {
-                viewModel.setStyle(it)
-                showStyle = false
-            },
-            onDismiss = { showStyle = false },
+    if (showAppearance) {
+        AppearanceDialog(
+            style = style,
+            isDark = isDark,
+            onChooseStyle = viewModel::setStyle,
+            onChooseDark = { if (it != isDark) onToggleTheme() },
+            onDismiss = { showAppearance = false },
         )
     }
 }
@@ -546,34 +544,15 @@ private fun AppRow(viewModel: LauncherViewModel, app: AppInfo, modifier: Modifie
             }
         }
 
-        DropdownMenu(
+        TempoMenu(
             expanded = menuOpen,
-            onDismissRequest = { menuOpen = false },
-            shape = TempoShapes.Card,
-            containerColor = c.bgSolid,
-        ) {
-            DropdownMenuItem(
-                text = { Text(s.search.appInfo, style = TextStyle(fontFamily = Mincho, color = c.ink)) },
-                onClick = {
-                    menuOpen = false
-                    viewModel.openAppInfo(context, app)
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(s.search.hideApp, style = TextStyle(fontFamily = Mincho, color = c.ink)) },
-                onClick = {
-                    menuOpen = false
-                    viewModel.requestBlock(app)
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(s.search.uninstall, style = TextStyle(fontFamily = Mincho, color = c.ink)) },
-                onClick = {
-                    menuOpen = false
-                    viewModel.requestUninstall(context, app)
-                },
-            )
-        }
+            onDismiss = { menuOpen = false },
+            entries = listOf(
+                MenuEntry(s.search.appInfo) { viewModel.openAppInfo(context, app) },
+                MenuEntry(s.search.hideApp) { viewModel.requestBlock(app) },
+                MenuEntry(s.search.uninstall) { viewModel.requestUninstall(context, app) },
+            ),
+        )
     }
 }
 
@@ -923,12 +902,8 @@ private fun CalendarHitRow(event: CalendarEvent, onClick: () -> Unit, modifier: 
 }
 
 /**
- * A faint, 48dp-target line-icon button used in the Search header (filter + theme toggle).
- *
- * **No indication, deliberately** — and it is the one control in this file that keeps that. These
- * three glyphs are page chrome sitting beside a 14sp heading; a wash under each would put three grey
- * tiles across the top of the quietest screen in the app. The result of every one of them is instant
- * and unmistakable (the page turns, the theme flips, a picker opens), which is the feedback.
+ * A faint, 48dp-target line-icon button for a page's header. No press indication, deliberately: a
+ * wash would put a grey tile across the quietest part of the page, and the result is instant anyway.
  */
 @Composable
 internal fun HeaderIconButton(

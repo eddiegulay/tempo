@@ -49,10 +49,8 @@ bottom of every screen:
 | Home glyph | **Home** (ホーム) | The clock, date, and ensō |
 | Search glyph | **Search** (検索) | Find an app, a number, or a person |
 | Bell glyph | **Notifications** (通知) | Your live notifications |
-| Sun / Moon glyph | *(not a screen)* | Toggles the theme — see [§6](#6-themes) |
 
-The icon of the screen you're on is shown in **vermillion**; the others stay faint. The sun/moon
-theme toggle always stays faint (it's an action, not a destination).
+The icon of the screen you're on is shown in **vermillion**; the others stay faint.
 
 ### The Back gesture / button
 
@@ -213,19 +211,19 @@ When there's nothing to show, the screen reads `通知はありません` ("ther
 
 ## 6. Themes
 
-Tempo has two styles, chosen from the **drop icon** in the Search header:
+Tempo has two styles, chosen from **⋮ > Appearance** in Search:
 
 - **Washi**: painted paper with a faint grain. The default.
 - **Material Glass**: your own system wallpaper, under a veil that is thin on Home and heavier behind
   lists. Change the wallpaper in Android's settings, not in Tempo. A cold start may show plain colour
   for a moment first.
 
-Each style has a light and a dark side, switched by the **sun/moon icon** beside it:
+Each style has a light and a dark side, chosen in the same place:
 
 - **Paper**: warm washi cream with sumi-ink text and a vermillion accent.
 - **Sumi**: warm charcoal with off-white text and a slightly brighter vermillion.
 
-Tap the toggle to switch instantly. Your choice is **saved** and restored next time you open Tempo.
+The change shows at once, and the choice is **saved** and restored next time you open Tempo.
 The system status-bar and navigation-bar icons automatically flip light/dark to stay legible against
 the active theme.
 
@@ -236,8 +234,7 @@ the active theme.
 | Action | Result |
 |--------|--------|
 | Tap dock Home / Search / Bell | Switch to that screen |
-| Tap sun/moon in Search | Toggle Paper ⇄ Sumi |
-| Tap the drop in Search | Choose Washi or Material Glass |
+| Tap ⋮ in Search | Appearance, language and hidden apps |
 | Back (from a sub-screen) | Return to Home |
 | Device Home button | Return to a clean Home screen |
 | Type in Search | Live-filter apps and people, show a few Spotify titles, and offer hand-offs when useful |
@@ -276,7 +273,7 @@ the pill turns faint grey.
 Go to **Settings → Apps → Default apps → Home app** and pick a different launcher.
 
 **Where are the settings?**
-There is no settings page, by design. Theme, style and language live in the Search header. Tempo's whole
+There is no settings page, by design. Appearance and language live behind the ⋮ in Search. Tempo's whole
 premise is to stay out of your way.
 
 ---

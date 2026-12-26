@@ -39,6 +39,7 @@ import io.eddiegulay.tempo.LauncherViewModel
 import io.eddiegulay.tempo.data.TempoTheme
 import io.eddiegulay.tempo.gym.GymViewModel
 import io.eddiegulay.tempo.gym.GymViewModelFactory
+import io.eddiegulay.tempo.ui.glass.GlassMenuHost
 import io.eddiegulay.tempo.ui.glass.glassSource
 import io.eddiegulay.tempo.ui.glass.rememberGlassPane
 import io.eddiegulay.tempo.ui.gym.GymShell
@@ -198,114 +199,116 @@ fun TempoApp(
             Modifier.tempoBackground(colors)
         }
         Box(Modifier.fillMaxSize().then(ground)) {
-            when (layer) {
-                Layer.Onboarding -> OnboardingScreen(
-                    isDefaultLauncher = isDefaultLauncher,
-                    onRequestDefault = onRequestDefault,
-                    onComplete = viewModel::completeOnboarding,
-                    lang = lang,
-                    onChooseLanguage = viewModel::setLanguage,
-                    modifier = Modifier.systemBarsPadding(),
-                )
+            GlassMenuHost {
+                when (layer) {
+                    Layer.Onboarding -> OnboardingScreen(
+                        isDefaultLauncher = isDefaultLauncher,
+                        onRequestDefault = onRequestDefault,
+                        onComplete = viewModel::completeOnboarding,
+                        lang = lang,
+                        onChooseLanguage = viewModel::setLanguage,
+                        modifier = Modifier.systemBarsPadding(),
+                    )
 
-                // Focus is its own immersive world: full-bleed, no dock, no system-bar insets — the
-                // screen itself locks orientation and hides the bars.
-                Layer.Focus -> FocusScreen(Modifier.fillMaxSize())
+                    // Focus is its own immersive world: full-bleed, no dock, no system-bar insets — the
+                    // screen itself locks orientation and hides the bars.
+                    Layer.Focus -> FocusScreen(Modifier.fillMaxSize())
 
-                // 鍛錬 is the other one, and it is resolved *inside* this branch on purpose: a user who
-                // never trains never touches GymViewModelFactory, so no gym database is ever opened.
-                // LocalViewModelStoreOwner here is MainActivity, so this is the same instance the
-                // Activity's own `by viewModels` delegate returns, and it survives the shell
-                // unmounting — which is what lets a live workout outlive a HOME press.
-                Layer.Gym -> GymShell(
-                    gym = viewModel<GymViewModel>(factory = GymViewModelFactory(LocalContext.current)),
-                    // The shell has already run onLeaveShell(Back) by the time this fires.
-                    onExit = viewModel::goHome,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                    // 鍛錬 is the other one, and it is resolved *inside* this branch on purpose: a user who
+                    // never trains never touches GymViewModelFactory, so no gym database is ever opened.
+                    // LocalViewModelStoreOwner here is MainActivity, so this is the same instance the
+                    // Activity's own `by viewModels` delegate returns, and it survives the shell
+                    // unmounting — which is what lets a live workout outlive a HOME press.
+                    Layer.Gym -> GymShell(
+                        gym = viewModel<GymViewModel>(factory = GymViewModelFactory(LocalContext.current)),
+                        // The shell has already run onLeaveShell(Back) by the time this fires.
+                        onExit = viewModel::goHome,
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-                Layer.Launcher -> Box(Modifier.fillMaxSize().systemBarsPadding()) {
-                    val dockGlass = rememberGlassPane()
-                    // Content fills the layer; the floating dock overlays it, so reserve room at the
-                    // bottom for the pill plus its indicator. Screens cross-fade with a gentle
-                    // scale-settle so a page eases in rather than snapping into place.
-                    AnimatedContent(
-                        targetState = screen,
-                        transitionSpec = {
-                            val enter = fadeIn(tween(260, delayMillis = 40, easing = LinearOutSlowInEasing)) +
-                                scaleIn(initialScale = 0.97f, animationSpec = tween(300, delayMillis = 40, easing = LinearOutSlowInEasing))
-                            val exit = fadeOut(tween(80, easing = FastOutLinearInEasing))
-                            enter togetherWith exit
-                        },
-                        modifier = Modifier.fillMaxSize().glassSource(dockGlass),
-                        label = "screen",
-                    ) { target ->
-                        Box(Modifier.fillMaxSize()) {
-                            when (target) {
-                                Screen.Home -> HomeScreen(
-                                    showSeal = showSeal,
-                                    events = calendarEvents,
-                                    onChooseMode = viewModel::requestMode,
-                                    onOpenCalendar = viewModel::goCalendar,
-                                )
-                                Screen.Search -> SearchScreen(
-                                    viewModel = viewModel,
-                                    isDark = isDark,
-                                    onToggleTheme = viewModel::toggleTheme,
-                                    onOpenFilter = viewModel::goFilter,
-                                )
-                                Screen.Notifications -> NotificationsScreen(
-                                    viewModel = viewModel,
-                                    sharingKey = shareRequest?.notification?.key,
-                                    onShare = { n, bounds ->
-                                        shareRequest = NotificationShareRequest(n, bounds)
-                                    },
-                                    onShareBoundsChange = { bounds ->
-                                        shareRequest = shareRequest?.copy(bounds = bounds)
-                                    },
-                                    onCloseShare = { shareRequest = null },
-                                )
-                                Screen.Filter -> FilterScreen(viewModel = viewModel)
-                                Screen.SearchAreas -> SearchAreasScreen(viewModel = viewModel)
-                                Screen.Calendar -> CalendarScreen(viewModel = viewModel)
-                                Screen.EventCompose -> EventComposeScreen(viewModel = viewModel)
-                                // Focus renders full-screen in the outer branch; never inside the dock layer.
-                                Screen.Focus -> Unit
-                                // The gym renders full-screen in the outer branch, for the same reason
-                                // Focus does: it owns the whole window and the dock has no business
-                                // over it.
-                                Screen.Gym -> Unit
+                    Layer.Launcher -> Box(Modifier.fillMaxSize().systemBarsPadding()) {
+                        val dockGlass = rememberGlassPane()
+                        // Content fills the layer; the floating dock overlays it, so reserve room at the
+                        // bottom for the pill plus its indicator. Screens cross-fade with a gentle
+                        // scale-settle so a page eases in rather than snapping into place.
+                        AnimatedContent(
+                            targetState = screen,
+                            transitionSpec = {
+                                val enter = fadeIn(tween(260, delayMillis = 40, easing = LinearOutSlowInEasing)) +
+                                    scaleIn(initialScale = 0.97f, animationSpec = tween(300, delayMillis = 40, easing = LinearOutSlowInEasing))
+                                val exit = fadeOut(tween(80, easing = FastOutLinearInEasing))
+                                enter togetherWith exit
+                            },
+                            modifier = Modifier.fillMaxSize().glassSource(dockGlass),
+                            label = "screen",
+                        ) { target ->
+                            Box(Modifier.fillMaxSize()) {
+                                when (target) {
+                                    Screen.Home -> HomeScreen(
+                                        showSeal = showSeal,
+                                        events = calendarEvents,
+                                        onChooseMode = viewModel::requestMode,
+                                        onOpenCalendar = viewModel::goCalendar,
+                                    )
+                                    Screen.Search -> SearchScreen(
+                                        viewModel = viewModel,
+                                        isDark = isDark,
+                                        onToggleTheme = viewModel::toggleTheme,
+                                        onOpenFilter = viewModel::goFilter,
+                                    )
+                                    Screen.Notifications -> NotificationsScreen(
+                                        viewModel = viewModel,
+                                        sharingKey = shareRequest?.notification?.key,
+                                        onShare = { n, bounds ->
+                                            shareRequest = NotificationShareRequest(n, bounds)
+                                        },
+                                        onShareBoundsChange = { bounds ->
+                                            shareRequest = shareRequest?.copy(bounds = bounds)
+                                        },
+                                        onCloseShare = { shareRequest = null },
+                                    )
+                                    Screen.Filter -> FilterScreen(viewModel = viewModel)
+                                    Screen.SearchAreas -> SearchAreasScreen(viewModel = viewModel)
+                                    Screen.Calendar -> CalendarScreen(viewModel = viewModel)
+                                    Screen.EventCompose -> EventComposeScreen(viewModel = viewModel)
+                                    // Focus renders full-screen in the outer branch; never inside the dock layer.
+                                    Screen.Focus -> Unit
+                                    // The gym renders full-screen in the outer branch, for the same reason
+                                    // Focus does: it owns the whole window and the dock has no business
+                                    // over it.
+                                    Screen.Gym -> Unit
+                                }
                             }
                         }
-                    }
-                    // The composer is a committed task: leaving it half-written should be a deliberate
-                    // Back or やめる, not a stray tap on a dock tab.
-                    if (screen != Screen.EventCompose) {
-                        Dock(
-                            current = screen,
-                            isDefaultLauncher = isDefaultLauncher,
-                            onHome = viewModel::goHome,
-                            onSearch = viewModel::goSearch,
-                            onSearchAreas = viewModel::goSearchAreas,
-                            onNotifications = viewModel::goNotifications,
-                            onGym = viewModel::goGym,
-                            onRequestDefault = onRequestDefault,
-                            modifier = Modifier.align(Alignment.BottomCenter),
-                            // Over a sub-screen the dock becomes frosted "wet paper"; over Home it stays
-                            // a faint pill on the washi. A real wallpaper always needs the body.
-                            frosted = screen != Screen.Home || colors.overWallpaper,
-                            glass = dockGlass,
-                        )
-                    }
-                    // Above the dock on purpose: a share lift that lives inside NotificationsScreen
-                    // left the pill and すべて消去 live, and a dock tap disposed the overlay mid-save.
-                    shareRequest?.let { req ->
-                        NotificationShareOverlay(
-                            n = req.notification,
-                            cardBoundsInWindow = req.bounds,
-                            onDismiss = { shareRequest = null },
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        // The composer is a committed task: leaving it half-written should be a deliberate
+                        // Back or やめる, not a stray tap on a dock tab.
+                        if (screen != Screen.EventCompose) {
+                            Dock(
+                                current = screen,
+                                isDefaultLauncher = isDefaultLauncher,
+                                onHome = viewModel::goHome,
+                                onSearch = viewModel::goSearch,
+                                onSearchAreas = viewModel::goSearchAreas,
+                                onNotifications = viewModel::goNotifications,
+                                onGym = viewModel::goGym,
+                                onRequestDefault = onRequestDefault,
+                                modifier = Modifier.align(Alignment.BottomCenter),
+                                // Over a sub-screen the dock becomes frosted "wet paper"; over Home it stays
+                                // a faint pill on the washi. A real wallpaper always needs the body.
+                                frosted = screen != Screen.Home || colors.overWallpaper,
+                                glass = dockGlass,
+                            )
+                        }
+                        // Above the dock on purpose: a share lift that lives inside NotificationsScreen
+                        // left the pill and すべて消去 live, and a dock tap disposed the overlay mid-save.
+                        shareRequest?.let { req ->
+                            NotificationShareOverlay(
+                                n = req.notification,
+                                cardBoundsInWindow = req.bounds,
+                                onDismiss = { shareRequest = null },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
                 }
             }

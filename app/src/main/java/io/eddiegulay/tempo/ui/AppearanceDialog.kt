@@ -4,7 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,11 +22,13 @@ import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
 import io.eddiegulay.tempo.ui.theme.TempoShapes
 
-/** Choose what the page is made of. Light or dark stays with the sun/moon toggle beside it. */
+/** What the page is made of, and whether it is light or dark. Stays open so both can be tried. */
 @Composable
-fun StyleDialog(
-    current: TempoStyle,
-    onChoose: (TempoStyle) -> Unit,
+fun AppearanceDialog(
+    style: TempoStyle,
+    isDark: Boolean,
+    onChooseStyle: (TempoStyle) -> Unit,
+    onChooseDark: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val c = LocalTempoColors.current
@@ -34,24 +39,22 @@ fun StyleDialog(
         containerColor = c.bgSolid,
         shape = TempoShapes.Sheet,
         text = {
-            Column {
-                ChoiceRow(
-                    name = s.search.styleWashi,
-                    selected = current == TempoStyle.Washi,
-                    onClick = { onChoose(TempoStyle.Washi) },
-                )
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                ChoiceRow(s.search.styleWashi, style == TempoStyle.Washi) { onChooseStyle(TempoStyle.Washi) }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
-                ChoiceRow(
-                    name = s.search.styleGlass,
-                    selected = current == TempoStyle.MaterialGlass,
-                    onClick = { onChoose(TempoStyle.MaterialGlass) },
-                )
+                ChoiceRow(s.search.styleGlass, style == TempoStyle.MaterialGlass) {
+                    onChooseStyle(TempoStyle.MaterialGlass)
+                }
+                Spacer(Modifier.height(24.dp))
+                ChoiceRow(s.search.light, !isDark) { onChooseDark(false) }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
+                ChoiceRow(s.search.dark, isDark) { onChooseDark(true) }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(
-                    text = s.dialog.dismiss,
+                    text = s.search.close,
                     style = TextStyle(fontFamily = Mincho, fontSize = 13.sp, color = c.inkFaint),
                 )
             }

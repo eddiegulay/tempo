@@ -26,8 +26,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -78,6 +76,8 @@ import io.eddiegulay.tempo.ui.FaultPanel
 import io.eddiegulay.tempo.ui.FaultStrip
 import io.eddiegulay.tempo.ui.HeaderAction
 import io.eddiegulay.tempo.ui.rememberMinuteTime
+import io.eddiegulay.tempo.ui.glass.MenuEntry
+import io.eddiegulay.tempo.ui.glass.TempoMenu
 import io.eddiegulay.tempo.ui.theme.Gothic
 import io.eddiegulay.tempo.ui.theme.LocalTempoColors
 import io.eddiegulay.tempo.ui.theme.Mincho
@@ -879,22 +879,11 @@ private fun RoutineCardRow(
             }
         }
 
-        DropdownMenu(
+        TempoMenu(
             expanded = menuOpen,
-            onDismissRequest = { menuOpen = false },
-            shape = TempoShapes.Card,
-            containerColor = c.bgSolid,
-        ) {
-            items.forEach { item ->
-                DropdownMenuItem(
-                    text = { Text(item.label(s), style = TextStyle(fontFamily = Mincho, color = c.ink)) },
-                    onClick = {
-                        menuOpen = false
-                        onMenu(item)
-                    },
-                )
-            }
-        }
+            onDismiss = { menuOpen = false },
+            entries = items.map { item -> MenuEntry(item.label(s)) { onMenu(item) } },
+        )
     }
 }
 

@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format is based on
 ### Changed
 - **Material Glass reaches the app list.** Apps sit on glass panels, one per letter, and scroll under a
   floating glass search bar. Search results get panels too. Washi's list is unchanged.
+- **One ⋮ in the Search header.** It holds Appearance (style, and light or dark), Language and Hidden
+  apps, in place of four icons. In Material Glass every menu is glass too.
 
 ## [0.9.0] - 2026-12-26
 

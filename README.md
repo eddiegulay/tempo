@@ -52,7 +52,7 @@ to leave it *for*: 集中 (a clock and nothing else) and 鍛錬 (a workout timer
   scale-up launch animation and a long-press menu (app info / hide / uninstall). With contacts
   access, a name or number shows matching people with Call, Message, and WhatsApp. Without it, the
   same query is handed to Phone, Contacts, WhatsApp, or Google. Tempo does not read the call log.
-  The hidden-apps page, the theme toggle and the language picker live in this screen's header.
+  Appearance, language and the hidden-apps page live behind the ⋮ in this screen's header.
 - **The blockade (the whole point)**: hide an app and it's gone for **10 days**, no take-backs. A
   confirmation spells out the commitment, a live countdown shows the time remaining, and while an app
   is blocked its **notifications are suppressed system-wide** too. The ledger is included in Android
@@ -93,7 +93,7 @@ to leave it *for*: 集中 (a clock and nothing else) and 鍛錬 (a workout timer
 
 Tempo has three main screens plus two full-screen modes, reached from the floating dock pill at the
 bottom of every screen. There is no settings page, no widgets, no folders. That's the point — the
-handful of choices there are (theme, style, language) live in the Search header.
+handful of choices there are (style, light or dark, language) live behind the ⋮ in Search.
 
 - **Set it as your home app.** Press Home and pick **Tempo**, or long-press the dock pill (it glows
   vermillion until Tempo is your default) to jump to the system picker.
@@ -102,10 +102,9 @@ handful of choices there are (theme, style, language) live in the Search header.
   here.
 - **Search (検索)**: type any part of an app's name or package
   to live-filter. Tap a row (or press **Go** to launch the top hit) to open it; long-press for
-  **app info / hide / uninstall**. The header carries the hidden-apps button, the theme toggle and
-  the language picker.
-- **Block an app (the point).** Hide an app from the long-press menu or the hidden-apps page (the
-  eye-off button in the Search header). You'll confirm a **10-day** commitment, and from then on the
+  **app info / hide / uninstall**. The ⋮ in the header holds appearance, language and hidden apps.
+- **Block an app (the point).** Hide an app from the long-press menu or the hidden-apps page (⋮ in
+  Search). You'll confirm a **10-day** commitment, and from then on the
   app is gone from Search and its notifications are suppressed. Tap it on the hidden-apps page to see
   the countdown; it can only be restored once the 10 days are up.
 - **Notifications (通知)**: grant notification access once (tap **タップして許可**); then tap a row to
@@ -115,10 +114,9 @@ handful of choices there are (theme, style, language) live in the Search header.
   restates what it is about to do and waits to be told yes.
 - **集中 / 鍛錬**: long-press the Home clock to choose a mode, or tap the dumbbell in the dock to go
   straight to 鍛錬. Both take the whole window; Back leaves them.
-- **Style**: tap the drop icon in the **Search header** to choose **Washi** or **Material Glass**.
-- **Theme**: tap the sun/moon icon in the **Search header** to toggle **Paper ⇄ Sumi**; your
-  choice is saved.
-- **Language**: tap the globe in the **Search header** and pick 日本語 or English. It is a picker
+- **Appearance**: in Search, tap **⋮ > Appearance** to choose **Washi** or **Material Glass**, and
+  light or dark. Your choice is saved.
+- **Language**: in Search, tap **⋮ > Language** and pick 日本語 or English. It is a picker
   rather than a toggle, and each option is written in its own language — guess wrong on a blind
   switch and you may not be able to read the control that would put it back.
 
