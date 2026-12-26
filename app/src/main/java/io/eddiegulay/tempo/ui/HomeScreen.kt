@@ -116,53 +116,58 @@ fun HomeScreen(
                 .padding(top = 44.dp, end = 30.dp),
         )
 
-        Column(
-            modifier = Modifier
-                .padding(start = 34.dp, top = 190.dp)
-                // Long-pressing the clock is the deliberate way out of the launcher and into a mode —
-                // 集中 or 鍛錬; a plain tap is inert. pointerInput (not combinedClickable) so the calm
-                // clock never flashes a ripple.
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onLongPress = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onChooseMode()
+        Column(Modifier.padding(top = 190.dp)) {
+            // The seal keeps its place under the clock until large text needs the room.
+            Box(Modifier.heightIn(min = 178.dp).padding(bottom = 12.dp)) {
+                Column(
+                    modifier = Modifier
+                        .padding(start = 34.dp)
+                        // Long-pressing the clock is the deliberate way out of the launcher and into a mode —
+                        // 集中 or 鍛錬; a plain tap is inert. pointerInput (not combinedClickable) so the calm
+                        // clock never flashes a ripple.
+                        .pointerInput(Unit) {
+                            detectTapGestures(
+                                onLongPress = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onChooseMode()
+                                },
+                            )
+                        }
+                        .semantics {
+                            onLongClick(label = s.home.chooseMode) { onChooseMode(); true }
                         },
+                ) {
+                    Text(
+                        text = s.fmt.time(now),
+                        style = TextStyle(
+                            fontFamily = Mincho,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 104.sp,
+                            lineHeight = 94.sp,
+                            letterSpacing = (-1).sp,
+                            color = c.ink,
+                        ),
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        text = s.fmt.reading(now),
+                        style = TextStyle(
+                            fontFamily = Mincho,
+                            fontSize = 15.sp,
+                            letterSpacing = track(3),
+                            color = c.inkSoft,
+                        ),
                     )
                 }
-                .semantics {
-                    onLongClick(label = s.home.chooseMode) { onChooseMode(); true }
-                },
-        ) {
-            Text(
-                text = s.fmt.time(now),
-                style = TextStyle(
-                    fontFamily = Mincho,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 104.sp,
-                    lineHeight = 94.sp,
-                    letterSpacing = (-1).sp,
-                    color = c.ink,
-                ),
-            )
-            Spacer(Modifier.height(18.dp))
-            Text(
-                text = s.fmt.reading(now),
-                style = TextStyle(
-                    fontFamily = Mincho,
-                    fontSize = 15.sp,
-                    letterSpacing = track(3),
-                    color = c.inkSoft,
-                ),
-            )
-        }
+            }
 
-        if (showSeal) {
-            Seal(
-                accent = c.accent,
-                card = c.card,
-                modifier = Modifier.padding(start = 36.dp, top = 368.dp),
-            )
+            if (showSeal) {
+                Seal(
+                    accent = c.accent,
+                    card = c.card,
+                    modifier = Modifier.padding(start = 36.dp),
+                )
+            }
         }
     }
 }
